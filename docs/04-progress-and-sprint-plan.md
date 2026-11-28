@@ -8,10 +8,10 @@
 
 ## 一、当前状态速览（Status Snapshot）
 
-- **当前所处阶段**：`Sprint 2｜700 题防泄漏数据管线、错题纠偏与 QLoRA SFT`
-- **已完成里程碑**：`M0`、`Sprint 1（Exp-01 + Exp-02 全部通过）`、`Sprint 2.1 ~ 2.4（700 题防泄漏数据 + 口语改写 + Exp-03 错题纠偏）`
+- **当前所处阶段**：`Sprint 3｜400 题独立留出集公平对照评测（Exp-05）`
+- **已完成里程碑**：`M0`、`Sprint 1`、`Sprint 2（Exp-03 & Exp-04 全线达标，val 50 题 96% Tool / 94% Outcome）`、`Sprint 4.1–4.2（FastAPI + Next.js 工作台构建完成）`
 - **当前正在推进**：
-  1. 启动 `Sprint 2.5`：`scripts/train_sft_qlora.py` 在 RTX 3060 上训练 `Qwen3-4B-Instruct-2507` QLoRA SFT（`250` Oracle + `14` 错题纠偏 = `264` 条，严格 Assistant-only 损失掩码）并导出 `./adapters/qwen3-4b-sft`
+  1. 启动 `Sprint 3.2`：严格同配置仅切换权重，在 `test`（400 题，含 165 题未见 `POL-v3.0/v3.1` 与 3 类未见多异常组合）跑完 `Base` vs `SFT` 全量对照评测并回写 `Exp-05`
 - **已确认工程约定**：
   - 基座下载源：**ModelScope**（`Qwen/Qwen3-4B-Instruct-2507`）
   - Layer 3 买家口语化改写策略：采用**轻量模型子 Agent 批量改写**（参考开源中文电商客服口语特征，如 JDDC 风格）+ **确定性正则/脚本强校验**（确保订单号、金额、诉求与 Oracle 真源 100% 一致）
@@ -48,12 +48,12 @@
 - [x] **2.2 防泄漏红线自检脚本**：已通过 `verify_no_leakage` 与 `tests/test_dataset_pipeline.py`（6 类实体/价格池零重叠，`POL-v3.0` 81 题 + `POL-v3.1` 91 题及 3 类多异常叠加组合严格留出在 `test`）
 - [x] **2.3 买家口语化改写与一致性核验**：14 路并行 `flash_lite` 子 Agent 完成 700 题 JDDC/淘宝风格口语改写，经 `validate_colloquial.py` 防泄露与实体强校验（`train 250/250`、`val 50/50`、`test 398/400` 应用，2 条异常自动回退）
 - [x] **2.4 失败轨迹 → 训练样本转换（Exp-03）**：将 14 条 Gate-20 基座真实失败轨迹纠偏验真为 `data/exp03_failure_corrections_sft.jsonl`，归档 4 类典型失败-纠偏案例并回写 `Exp-03`
-- [ ] **2.5 QLoRA SFT 训练与验证集选模（Exp-04）**：在 RTX 3060 12GB 完成 4-bit NF4 QLoRA 训练，依据 `val`（50 题）指标选出最佳 Adapter Checkpoint，验证单卡 PEFT `base` / `sft` 秒级热切换，回写 `Exp-04`
+- [x] **2.5 QLoRA SFT 训练与验证集选模（Exp-04）**：完成 4-bit NF4 Sparse Assistant-Only QLoRA 训练（`1.5 epochs / 50 steps`，峰值显存 `7.11 GiB`，`best_eval_loss=0.0515`），导出 `./adapters/qwen3-4b-sft`；单卡热切换验收 `Gate-20` `20/20 (100%)`，未见 `val` 50 题 **`96.0% Tool / 94.0% Outcome / 92.0% Both`**（异常桶 Outcome `100%`），已回写 `Exp-04`
 
 ---
 
 ### Sprint 3（Day 6–7）｜400 题公平对照评测、Bad Case 归因与进阶对齐（对应 M3）
-- [ ] **3.1 `tau-bench` 风格客观自动判分器**：实现 Tool Accuracy（4 项硬条件）与 Outcome Accuracy（逐件结论 + 政策版本一票否决 + 0.00 金额精度 + DB Diff）自动判分与分桶报表导出
+- [x] **3.1 `tau-bench` 风格客观自动判分器**：已实现 Tool Accuracy（4 项硬条件）与 Outcome Accuracy（逐件结论 + 政策版本一票否决 + 0.00 金额精度 + DB Diff）及可断点续跑评测脚本（`scorer.py`、`run_eval_split.py`、`compare_eval_reports.py`）
 - [ ] **3.2 400 题全量公平对照评测（Exp-05）**：在锁定 `configs/eval_config.yaml` 仅切权重条件下，跑完 `Base` vs `SFT` 400 题评测（支持断点续跑），核验双指标 ≥80%（目标 ≥85%）并输出三桶差值与失败原因归因表，回写 `Exp-05`
 - [ ] **3.3 进阶对齐决策（可选 Exp-06）**：根据 `Exp-05` 异常边界桶表现决定是否追加基于 SFT 负样本的 **DPO**（形成 `Base vs SFT vs SFT+DPO` 三组对照），回写 `Exp-06`
 
@@ -80,5 +80,5 @@
 
 ## 四、跨会话接续说明（Session Handoff Notes）
 
-- **最新交接点**：Sprint 1 全线收口（`Exp-01` & `Exp-02` 通过）；Sprint 2.1–2.4 完成（700 题防泄漏数据、14 路 `flash_lite` 口语改写与校验、`Exp-03` 14 条错题纠偏样本均已就绪）；下一步立即运行 `scripts/train_sft_qlora.py` 启动 `Exp-04` QLoRA SFT 训练。
+- **最新交接点**：Sprint 1、Sprint 2 及 Sprint 4.1–4.2 前后端工作台均已完工；`Exp-04` SFT 权重 `./adapters/qwen3-4b-sft` 在完全未见 `val`（50 题）拿下 `96.0% Tool / 94.0% Outcome / 92.0% Both`；下一步进入 Sprint 3.2 跑完 `test` 400 题 `Base vs SFT` 全量公平对照（`Exp-05`）。
 - **下次恢复会话必读顺序**：先读本文件（`./docs/04-progress-and-sprint-plan.md`）确认勾选状态与最新交接点，再按需查阅 `./docs/02-system-blueprint-and-eval-spec.md` 与 `./docs/03-experiment-and-iteration-log.md`。

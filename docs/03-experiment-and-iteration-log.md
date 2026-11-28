@@ -81,8 +81,25 @@
      - **纠偏目标轨迹**：检出冲突后立即调用 `escalate_to_human(order_id='ORD_G20_20', sub_order_ids=['SUB_G20_20_1'], ...)` 写入 `POLICY_CONFLICT` 队列并保留有效凭证答复买家。
 
 ### Exp-04｜QLoRA SFT 训练与验证集选模（M2）
-- **状态**：🕒 待执行
-- **记录字段**：`基座模型` / `数据集划分统计 (train/val/test)` / `LoRA rank & alpha & target_modules` / `4-bit 量化配置` / `lr & epochs & batch_size` / `训练时长与峰值显存` / `val loss & val action accuracy 曲线` / `选定 Checkpoint`。
+- **状态**：✅ 已完成（单卡 RTX 3060 训练与 `val` 50 题无偏验收双通过）
+- **训练配置与关键工程优化**：
+  - **基座与数据**：`./models/Qwen3-4B-Instruct-2507`；训练集 `264` 条（`250` 条 `train_oracle_sft` + `14` 条 `Exp-03` 错题纠偏样本），验证集 `50` 条（`val_oracle_sft`），留出测试集 `400` 条严格物理隔离
+  - **量化与 LoRA**：4-bit NF4 双量化（`bnb_4bit_compute_dtype=bfloat16`），LoRA `r=16, alpha=32, dropout=0.05`，覆盖全部 7 个线性层（`q/k/v/o/gate/up/down_proj`），可训练参数 `33.03M / 4,055.50M (0.8145%)`
+  - **优化与超参**：`paged_adamw_8bit`，`lr=2e-4` cosine 衰减，`warmup_steps=3`，`per_device_batch=1`，`grad_accum=8`（有效 batch=8），`1.5 epochs`（共 `50` 步），`max_seq_length=5120`（训练集 token 均值 `4,057.6`，仅监督 assistant token 均值 `409.0`）
+  - **两项关键系统排障与优化留痕**：
+    1. **Sparse Assistant-Only LM Head（解决 Qwen3 151,936 大词表长序列 OOM）**：默认全序列 `logits.float()` 在 4k 长度瞬时占用 `2.4+ GiB` 导致 12GB 卡 OOM；改写 `SparseAssistantTrainer` 仅对非 `-100` 的约 400 个 assistant 位置投影 `lm_head`，数学完全等价，将训练峰值显存压至 **`7,279.1 MiB`（`7.11 GiB`）**；
+    2. **精确 GA Token 级损失归一化**：修复 `transformers 5.24.1` 下 `num_items_in_batch` 梯度累积未除 8 导致的 8 倍损失放大问题（Step 1 loss 从错误 `4.696` 恢复至真实 `0.5497`，`grad_norm` 从 `11.7` 恢复至 `1.376`）。
+- **训练与验证集收敛曲线**（总耗时 `6,249.9s`，约 `104 min`，选定 Checkpoint：`checkpoint-50` → `./adapters/qwen3-4b-sft/`）：
+  - 起飞前 1 样本验证损失：`0.5437`
+  - Step 25（`0.76 epoch`）：`eval_loss = 0.1067`
+  - Step 50（`1.52 epoch`）：**`eval_loss = 0.0515`**（单调下降无过拟合，`train_loss = 0.1091`，末步 `loss = 0.0249`）
+- **单卡热切换闭环验收**（启用 LCP `DynamicCache.crop()` 无损前缀 KV 缓存，单题推理从 `25s` 提速至 `~15s`，峰值显存 `3.42–3.96 GiB`）：
+  - **`Gate-20`（20 题对照）**：Base `30.0% Tool / 35.0% Outcome / 30.0% Both` → **SFT `20/20 (100.0% Tool / 100.0% Outcome / 100.0% Both)`**
+  - **完全未见 `val`（50 题无偏泛化验收）**：
+    - **Tool Accuracy**：**`48/50 (96.0%)`**
+    - **Outcome Accuracy**：**`47/50 (94.0%)`**
+    - **Both Pass Rate**：**`46/50 (92.0%)`**
+    - 分桶：基础桶 `15/15 (100.0%)` ｜ 跨工具桶 `17/20 (85.0% Both / 95.0% Tool)` ｜ 异常边界桶 **`14/15 (93.3% Both / 100.0% Outcome)`**
 
 ### Exp-05｜400 题独立留出集公平对照评测（M3）
 - **状态**：🕒 待执行
