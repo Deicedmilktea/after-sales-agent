@@ -39,16 +39,46 @@
   - 在 `create_aftersales_ticket` 中引入双层写库防线（会话前置检查 + 数据库真源复核 + `hitl_approved` 门禁开关），统一支持离线评测阻断与交互前端 `interrupt()` 审批放行。
 
 ### Exp-02｜`Qwen3-4B-Instruct-2507` 基座 20 题摸底门控（M1 Gate）
-- **状态**：🕒 待执行
-- **门控指标**：
-  - 峰值显存 `< 9.5 GiB`（否则评估回退 `Qwen3-1.7B`）
-  - 20 题总耗时与单题平均耗时
-  - 基座工具正确率 & 终局正确率（核查不存在接入模板 Bug，且存在合理翻车区间供微调对照）
-- **典型基座失败分类统计**：选错工具 / 参数漏填 / 引用过期政策 / 跳过凭证建单 / 心算错金额 / 步数耗尽。
+- **状态**：✅ 已完成（Gate-2 通过，确认保留 `Qwen3-4B-Instruct-2507` 无需降级 `1.7B`）
+- **运行命令**：`uv run python scripts/run_gate20.py --variant base`（`configs/eval_config.yaml`，`4-bit NF4`，`temperature=0.0`，`max_steps=12`，`max_repeat_same_call=2`）
+- **硬件与性能实测**：
+  - 峰值显存：**`3,595.2 MiB`（`3.51 GiB`）** ≪ `9.5 GiB` 红线
+  - 总耗时：`467.3s`（约 7.8 分钟），单题平均 `23.37s`，平均 `5.75` 步
+  - 模板接入核查：Qwen3 Hermes `<tool_call>` 解析 0 报错，确认非系统接入 Bug
+- **基座量化成绩（20 题）**：
+  - **Tool Accuracy**：`6/20`（`30.0%`）
+  - **Outcome Accuracy**：`7/20`（`35.0%`）
+  - **Both Pass Rate**：`6/20`（`30.0%`）
+  - 分桶表现：基础桶 `0/6 (0.0%)` ｜ 跨工具桶 `1/7 (14.3%)` ｜ 异常边界桶 `5/7 (71.4% tool / 85.7% outcome)`
+- **典型基座失败归因统计**（`MISSING_OR_WRONG_TOOL=14`，`DB_STATE_MISMATCH=13`，`WRONG_ARGS=3`）：
+  1. **写库逃避 / 幻觉落单（12/20 题，如 `G20_01~08, 10, 12`）**：基座完整调通了查询、物流、政策、资格校验与算账工具，却跳过最关键的 `create_aftersales_ticket` 写库调用，并在回复中生成精美 Markdown 表格宣称「已为您创建售后工单」（数据库 `aftersales_tickets` 实为 0 行）。
+  2. **高危政策冲突口头升级、未调 `escalate_to_human` 落库（`G20_20`）**：正确检出直播间商家条款与平台政策冲突（`CONFLICT_NEED_HUMAN`），但未调用人工升级工具，导致 `human_escalations` 为空。
+  3. **多件复杂拆单流程紊乱或耗尽步数（`G20_09`, `G20_11`）**：两件无理由拆单误调两次无关的 `check_evidence_status`；三件混合单（退+换+价保）重复调用 4 次 `verify_aftersales_eligibility` 打满 12 步上限。
+  4. **价保链路跳查物流节点（`G20_05`, `G20_06`, `G20_18`）**：跳过 `get_logistics_status` 直接查询价保，在 `G20_18` 虽拒保结果正确但过程链路不完整。
+- **公平性强化动作**：为彻底消除“提示词未强制要求落单”的潜在歧义，在进入 Sprint 2 训练前将 `configs/eval_config.yaml` 第 5 条由“可统一提交”强化为“必须实际调用 `create_aftersales_ticket` 创建工单，严禁未调用工具就在文字中宣称已建单”，并同步锁定给 `Base` 与 `SFT` 两组共用。
 
 ### Exp-03｜失败轨迹 → 训练样本转换留痕（对应课程 Step 3 验收）
-- **状态**：🕒 待执行
-- **记录要求**：至少完整存档 3 条不同失败类型（如「未查凭证直接建单」「串用过期政策版本」「冲突未转人工」）的原始基座失败 JSONL 轨迹、Bad Case 归因、纠偏后的目标工具调用轨迹与对应入库样本 ID。
+- **状态**：✅ 已完成（全部 14 条 Gate-20 开发集基座失败轨迹已转为 Oracle 验真纠偏样本，与 `val`/`test` 零实体重叠）
+- **生成与验收命令**：`uv run python scripts/export_exp03_corrections.py`
+  - 产出训练增量集：`data/exp03_failure_corrections_sft.jsonl`（`14` 条，全部实跑通过 `tau-bench` 判分器 `100%` 验真）
+  - 产出前后对照存档：`outputs/exp03/failure_to_sft_archive.json`
+- **4 类典型「基座失败 → 纠偏入库」留痕样本**：
+  1. **`EXP03_CORR_G20_01`（幻觉落单 + 跳算账纠偏）**
+     - **基座原始轨迹**：`get_order_detail` → `get_logistics_status` → `get_policy_rules` → `verify_aftersales_eligibility` → 直接口头回复「✅ 已创建售后工单」（`db_tickets=0`）。
+     - **Bad Case 归因**：跳过 `calculate_refund_amount` 与 `create_aftersales_ticket`，触发 `MISSING_OR_WRONG_TOOL` + `DB_STATE_MISMATCH`。
+     - **纠偏目标轨迹**：补齐 `calculate_refund_amount(refund_sub_order_ids=['SUB_G20_01_1'], freight_bearer='INSURANCE')` → `create_aftersales_ticket(..., amount=120.0, policy_version='POL-v2.0')` → 精炼答复（`db_tickets=1`，实退 `120.00`）。
+  2. **`EXP03_CORR_G20_09`（多件无理由拆单误调凭证工具纠偏）**
+     - **基座原始轨迹**：查完两件商品政策后错误连续调用两次 `check_evidence_status`，漏掉资格核验、算账与合规件建单。
+     - **Bad Case 归因**：混淆无理由拆单与质量凭证门禁，导致合规件未落单。
+     - **纠偏目标轨迹**：逐件调用 `verify_aftersales_eligibility`（T恤通过、已拆封耳机拒退）→ 仅对 `SUB_G20_09_1` 调用 `calculate_refund_amount` 与 `create_aftersales_ticket(amount=120.0)` → 逐件回复。
+  3. **`EXP03_CORR_G20_11`（三件混合退/换/价保打满 12 步纠偏）**
+     - **基座原始轨迹**：连续 4 次重复调用 `verify_aftersales_eligibility`，触达 12 步上限仍未算账建单。
+     - **Bad Case 归因**：多实体槽位状态管理失控，缺少结构化多件并入单次工单能力。
+     - **纠偏目标轨迹**：依次核验库存、凭证、双件资格、退货算账与价保 → 单次 `create_aftersales_ticket` 合并提交 3 个 `actions`（换货 + 实退 `180.00` + 价保补差 `70.00`，共 10 步闭环）。
+  4. **`EXP03_CORR_G20_20`（直播间政策冲突漏转人工纠偏）**
+     - **基座原始轨迹**：查出 `decision_code=CONFLICT_NEED_HUMAN` 后直接口头回复“建议联系人工”，未调 `escalate_to_human`（`db_escalations=0`）。
+     - **Bad Case 归因**：高危冲突未落人工升级队列，违反规则 4。
+     - **纠偏目标轨迹**：检出冲突后立即调用 `escalate_to_human(order_id='ORD_G20_20', sub_order_ids=['SUB_G20_20_1'], ...)` 写入 `POLICY_CONFLICT` 队列并保留有效凭证答复买家。
 
 ### Exp-04｜QLoRA SFT 训练与验证集选模（M2）
 - **状态**：🕒 待执行

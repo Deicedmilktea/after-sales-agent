@@ -8,10 +8,10 @@
 
 ## 一、当前状态速览（Status Snapshot）
 
-- **当前所处阶段**：`Sprint 1｜基础设施、11 业务工具、LangGraph 与基座 20 题摸底门控`
-- **已完成里程碑**：`M0 立项与架构定稿`、`Sprint 1.1 / 1.3 / 1.4 / 1.5 / 1.6（Exp-01 Gate-1 全绿）`
+- **当前所处阶段**：`Sprint 2｜700 题防泄漏数据管线、错题纠偏与 QLoRA SFT`
+- **已完成里程碑**：`M0`、`Sprint 1（Exp-01 + Exp-02 全部通过）`、`Sprint 2.1 ~ 2.4（700 题防泄漏数据 + 口语改写 + Exp-03 错题纠偏）`
 - **当前正在推进**：
-  1. 准备执行 `Exp-02`（`scripts/run_gate20.py --variant base`）20 题基座摸底门控（已完成 1 题实时基座冒烟核查）
+  1. 启动 `Sprint 2.5`：`scripts/train_sft_qlora.py` 在 RTX 3060 上训练 `Qwen3-4B-Instruct-2507` QLoRA SFT（`250` Oracle + `14` 错题纠偏 = `264` 条，严格 Assistant-only 损失掩码）并导出 `./adapters/qwen3-4b-sft`
 - **已确认工程约定**：
   - 基座下载源：**ModelScope**（`Qwen/Qwen3-4B-Instruct-2507`）
   - Layer 3 买家口语化改写策略：采用**轻量模型子 Agent 批量改写**（参考开源中文电商客服口语特征，如 JDDC 风格）+ **确定性正则/脚本强校验**（确保订单号、金额、诉求与 Oracle 真源 100% 一致）
@@ -39,15 +39,15 @@
 - [x] **1.4 11 个业务工具与紧凑 Schema**：完整实现 `get_order_detail` ~ `escalate_to_human` 全部 11 工具、紧凑回执裁剪、标准错误码与前置条件写库拦截
 - [x] **1.5 工具单测与三条标准链路冒烟（Exp-01）**：11 工具正常+异常与三条标准链路 + 状态机 + 判分器 + 20 题 Oracle 共 `23 passed`，已回写 `Exp-01`
 - [x] **1.6 LangGraph 4 节点状态机与本地推理适配器**：实现显式 `StateGraph`（`agent_node` / `tool_node` / `hitl_gate_node` / `fallback_end_node`）、`max_steps=12`、`max_retries=2` 死循环熔断、`LocalQwenChatAdapter`、`configs/eval_config.yaml` 与 JSONL 轨迹落盘
-- [ ] **1.7 基座 20 题摸底门控（Exp-02 Gate）**：使用未微调 `Qwen3-4B-Instruct-2507` 实跑 20 道开发题，核查峰值显存（`< 9.5 GiB`）、单题耗时、`<tool_call>` 模板兼容性与真实基座翻车分布，确认是否维持 4B 或回退 1.7B，回写 `Exp-02`
+- [x] **1.7 基座 20 题摸底门控（Exp-02 Gate）**：实跑 20 题完成，峰值显存 `3.51 GiB`（≪ `9.5 GiB`）、单题均值 `23.4s`，Tool Acc `30.0%` / Outcome Acc `35.0%` / Both `30.0%`，确认锁定 `Qwen3-4B-Instruct-2507` 并已回写 `Exp-02`
 
 ---
 
 ### Sprint 2（Day 3–5）｜700 题防泄漏数据管线、错题纠偏与 QLoRA SFT（对应 M2）
-- [ ] **2.1 确定性场景生成器与规则专家 Oracle**：自动合成 `train=250 / val=50 / test=400` 完整沙箱数据与 0 幻觉 Oracle 轨迹（含工具序列、关键参数、实退/补差金额、有效政策版本与期望 DB Diff）
-- [ ] **2.2 防泄漏红线自检脚本**：自动化校验 `train/val/test` 零重叠 `user_id`/`order_id`/`sku_id`，确认 `POL-v3.0`/`POL-v3.1` 与多异常叠加组合仅出现在 `test`
-- [ ] **2.3 买家口语化改写与一致性核验**：调度轻量模型子 Agent 参考真实电商客服口语特征对场景卡批量口语化改写，并通过脚本强校验订单号/金额/子商品实体未偏离
-- [ ] **2.4 失败轨迹 → 训练样本转换（Exp-03）**：在开发集运行基座模型，收集并归档 ≥3 类典型失败轨迹（跳查凭证建单、串用旧政策、冲突/风控未转人工），纠偏补入训练集并完整记录 `Exp-03`
+- [x] **2.1 确定性场景生成器与规则专家 Oracle**：已自动合成 `train=250 / val=50 / test=400` 沙箱与 0 幻觉实跑 Oracle 轨迹（`700/700 = 100%` 通过 `tau-bench` 判分器）
+- [x] **2.2 防泄漏红线自检脚本**：已通过 `verify_no_leakage` 与 `tests/test_dataset_pipeline.py`（6 类实体/价格池零重叠，`POL-v3.0` 81 题 + `POL-v3.1` 91 题及 3 类多异常叠加组合严格留出在 `test`）
+- [x] **2.3 买家口语化改写与一致性核验**：14 路并行 `flash_lite` 子 Agent 完成 700 题 JDDC/淘宝风格口语改写，经 `validate_colloquial.py` 防泄露与实体强校验（`train 250/250`、`val 50/50`、`test 398/400` 应用，2 条异常自动回退）
+- [x] **2.4 失败轨迹 → 训练样本转换（Exp-03）**：将 14 条 Gate-20 基座真实失败轨迹纠偏验真为 `data/exp03_failure_corrections_sft.jsonl`，归档 4 类典型失败-纠偏案例并回写 `Exp-03`
 - [ ] **2.5 QLoRA SFT 训练与验证集选模（Exp-04）**：在 RTX 3060 12GB 完成 4-bit NF4 QLoRA 训练，依据 `val`（50 题）指标选出最佳 Adapter Checkpoint，验证单卡 PEFT `base` / `sft` 秒级热切换，回写 `Exp-04`
 
 ---
@@ -72,13 +72,13 @@
 | Gate | 检查内容 | 通过标准 | 当前状态 |
 | :--- | :--- | :--- | :---: |
 | **Gate-1（Exp-01）** | 11 工具单测与 3 条标准链路 | 正常+异常全绿；8 步轨迹 Token 稳定在 `2,000–3,000` 内 | ✅ 已通过（`23/23`） |
-| **Gate-2（Exp-02）** | `Qwen3-4B-Instruct-2507` 20 题摸底 | 峰值显存 `< 9.5 GiB`；单题耗时可控；工具格式无接入 Bug 且存在真实提升空间 | 🕒 待执行 |
-| **Gate-3（防泄漏）** | 700 题切分与 Oracle 一致性 | `train/val/test` 零实例重叠；`POL-v3.x` 仅在 `test`；Oracle 100% 通过自身判分器 | 🕒 待执行 |
+| **Gate-2（Exp-02）** | `Qwen3-4B-Instruct-2507` 20 题摸底 | 峰值显存 `< 9.5 GiB`；单题耗时可控；工具格式无接入 Bug 且存在真实提升空间 | ✅ 已通过（`3.51 GiB` / Base `30%`） |
+| **Gate-3（防泄漏）** | 700 题切分与 Oracle 一致性 | `train/val/test` 零实例重叠；`POL-v3.x` 仅在 `test`；Oracle 100% 通过自身判分器 | ✅ 已通过（`700/700`） |
 | **Gate-4（Exp-05）** | 400 题公平对照 | Tool Acc 与 Outcome Acc 均 ≥ 80%（冲刺 ≥ 85%）；严格仅切权重 | 🕒 待执行 |
 
 ---
 
 ## 四、跨会话接续说明（Session Handoff Notes）
 
-- **最新交接点**：Sprint 1 的环境、10 表沙箱、规则引擎、11 业务工具、4 节点 LangGraph、客观自动判分器与 20 题 Gate 基准均已实现并通过 `23/23` 测试（`Exp-01` 已回写）；`Qwen3-4B-Instruct-2507` 正在 ModelScope 下载，完成后即刻运行 `Exp-02`（20 题基座摸底门控）。
+- **最新交接点**：Sprint 1 全线收口（`Exp-01` & `Exp-02` 通过）；Sprint 2.1–2.4 完成（700 题防泄漏数据、14 路 `flash_lite` 口语改写与校验、`Exp-03` 14 条错题纠偏样本均已就绪）；下一步立即运行 `scripts/train_sft_qlora.py` 启动 `Exp-04` QLoRA SFT 训练。
 - **下次恢复会话必读顺序**：先读本文件（`./docs/04-progress-and-sprint-plan.md`）确认勾选状态与最新交接点，再按需查阅 `./docs/02-system-blueprint-and-eval-spec.md` 与 `./docs/03-experiment-and-iteration-log.md`。
