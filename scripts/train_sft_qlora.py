@@ -154,7 +154,15 @@ class SparseAssistantTrainer(Trainer):
         active_hidden = hidden_states[active_mask]
         active_labels = shift_labels[active_mask]
         active_logits = unwrapped.lm_head(active_hidden).float()
-        loss = F.cross_entropy(active_logits, active_labels)
+        if num_items_in_batch is not None:
+            denom = (
+                num_items_in_batch.to(active_logits.device)
+                if isinstance(num_items_in_batch, torch.Tensor)
+                else float(num_items_in_batch)
+            )
+            loss = F.cross_entropy(active_logits, active_labels, reduction="sum") / denom
+        else:
+            loss = F.cross_entropy(active_logits, active_labels, reduction="mean")
         return (loss, None) if return_outputs else loss
 
 
@@ -270,7 +278,7 @@ def main() -> None:
         optim="paged_adamw_8bit",
         gradient_checkpointing=True,
         gradient_checkpointing_kwargs={"use_reentrant": False},
-        logging_steps=5,
+        logging_steps=1,
         eval_strategy="epoch",
         save_strategy="epoch",
         load_best_model_at_end=True,
