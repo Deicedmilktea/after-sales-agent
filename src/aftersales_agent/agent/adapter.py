@@ -196,7 +196,10 @@ class LocalQwenChatAdapter:
             while lcp < limit and self._cached_ids[lcp] == prompt_ids_list[lcp]:
                 lcp += 1
         if lcp > 0 and self._cached_kv is not None:
-            self._cached_kv.crop(lcp)
+            cur_len = self._cached_kv.get_seq_length()
+            tokens_to_remove = cur_len - lcp
+            if tokens_to_remove > 0:
+                self._cached_kv.crop(-tokens_to_remove)
             cache = self._cached_kv
         else:
             cache = DynamicCache()
