@@ -163,7 +163,19 @@ class SparseAssistantTrainer(Trainer):
             loss = F.cross_entropy(active_logits, active_labels, reduction="sum") / denom
         else:
             loss = F.cross_entropy(active_logits, active_labels, reduction="mean")
-        return (loss, None) if return_outputs else loss
+        return (loss, {"loss": loss.detach()}) if return_outputs else loss
+
+    def prediction_step(
+        self,
+        model: Any,
+        inputs: dict[str, torch.Tensor],
+        prediction_loss_only: bool,
+        ignore_keys: list[str] | None = None,
+    ) -> tuple[torch.Tensor | None, torch.Tensor | None, torch.Tensor | None]:
+        inputs = self._prepare_inputs(inputs)
+        with torch.no_grad(), self.compute_loss_context_manager():
+            loss = self.compute_loss(model, inputs, return_outputs=False)
+        return (loss.detach(), None, None)
 
 
 def main() -> None:
@@ -174,7 +186,8 @@ def main() -> None:
     parser.add_argument("--val-file", default="data/val_oracle_sft.jsonl")
     parser.add_argument("--output-dir", default="outputs/sft_train")
     parser.add_argument("--adapter-dir", default="adapters/qwen3-4b-sft")
-    parser.add_argument("--epochs", type=float, default=3.0)
+    parser.add_argument("--epochs", type=float, default=1.5)
+    parser.add_argument("--eval-steps", type=int, default=25)
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--lora-r", type=int, default=16)
     parser.add_argument("--lora-alpha", type=int, default=32)
@@ -279,8 +292,10 @@ def main() -> None:
         gradient_checkpointing=True,
         gradient_checkpointing_kwargs={"use_reentrant": False},
         logging_steps=1,
-        eval_strategy="epoch",
-        save_strategy="epoch",
+        eval_strategy="steps",
+        eval_steps=args.eval_steps,
+        save_strategy="steps",
+        save_steps=args.eval_steps,
         load_best_model_at_end=True,
         metric_for_best_model="eval_loss",
         greater_is_better=False,
@@ -291,13 +306,20 @@ def main() -> None:
         remove_unused_columns=False,
     )
 
+    collator = PadDataCollator(tokenizer.pad_token_id)
     trainer = SparseAssistantTrainer(
         model=model,
         args=training_args,
         train_dataset=AssistantSFTDataset(train_examples),
         eval_dataset=AssistantSFTDataset(val_examples),
-        data_collator=PadDataCollator(tokenizer.pad_token_id),
+        data_collator=collator,
     )
+
+    # Preflight 1-sample eval check before training starts (catches eval/prediction_step bugs in 2s!)
+    pre_loss, _, _ = trainer.prediction_step(
+        model, collator([val_examples[0]]), prediction_loss_only=True
+    )
+    print(f"[train_sft] Preflight val prediction_step OK! sample0_val_loss={float(pre_loss):.4f}", flush=True)
 
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
