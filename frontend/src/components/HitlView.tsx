@@ -1,0 +1,224 @@
+"use client";
+
+import React, { useState } from "react";
+import { CheckCircle2, Play, ShieldCheck, XCircle } from "lucide-react";
+import { consumeSSE, type PresetItem, type RunResult, type TraceEvent } from "@/lib/api";
+import { TracePanel } from "./TracePanel";
+
+interface HitlViewProps {
+  presets: PresetItem[];
+  availableVariants: string[];
+}
+
+export function HitlView({ presets, availableVariants }: HitlViewProps) {
+  const hitlPreset = presets.find((p) => p.interactive_hitl) ?? presets[0];
+  const [query, setQuery] = useState<string>(hitlPreset?.user_query ?? "");
+  const [variant, setVariant] = useState<string>(
+    availableVariants.includes("sft") ? "sft" : "base"
+  );
+  const [interactiveHitl, setInteractiveHitl] = useState<boolean>(true);
+  const [running, setRunning] = useState<boolean>(false);
+  const [events, setEvents] = useState<TraceEvent[]>([]);
+  const [result, setResult] = useState<RunResult | null>(null);
+
+  // Suspended LangGraph interrupt() state
+  const [hitlSessionId, setHitlSessionId] = useState<string | null>(null);
+  const [hitlPayload, setHitlPayload] = useState<Record<string, unknown> | null>(null);
+  const [resuming, setResuming] = useState<boolean>(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleRun = async () => {
+    if (!query.trim()) return;
+    setRunning(true);
+    setErrorMsg(null);
+    setEvents([]);
+    setResult(null);
+    setHitlSessionId(null);
+    setHitlPayload(null);
+
+    try {
+      await consumeSSE(
+        "/api/chat/stream",
+        {
+          user_query: query,
+          variant,
+          sandbox_source: "demo",
+          interactive_hitl: interactiveHitl,
+        },
+        (eventName, data) => {
+          if (eventName === "trace") {
+            setEvents((prev) => [...prev, data.event as TraceEvent]);
+          } else if (eventName === "hitl_interrupt") {
+            setHitlSessionId(String(data.session_id));
+            setHitlPayload((data.hitl_payload as Record<string, unknown>) || {});
+            setRunning(false);
+          } else if (eventName === "done") {
+            setResult(data as unknown as RunResult);
+            setRunning(false);
+          }
+        }
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+      setRunning(false);
+    }
+  };
+
+  const handleResume = async (decision: "approve" | "reject") => {
+    if (!hitlSessionId) return;
+    setResuming(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/hitl/resume", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: hitlSessionId, decision }),
+      });
+      if (!res.ok) {
+        throw new Error(await res.text());
+      }
+      const resumed = (await res.json()) as RunResult;
+      setEvents(resumed.trace_events || []);
+      setResult(resumed);
+      setHitlSessionId(null);
+      setHitlPayload(null);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setResuming(false);
+    }
+  };
+
+  const refundSummary = (hitlPayload?.refund_summary || {}) as Record<string, unknown>;
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-sm font-semibold text-slate-800 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-amber-600" />
+            高危大额退款 HITL 人工确认卡演示（LangGraph 原生 interrupt() 断点挂起与恢复）
+          </div>
+          <div className="flex items-center gap-3 text-xs">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={interactiveHitl}
+                onChange={(e) => setInteractiveHitl(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              开启 HITL 确认卡拦截（≥ ¥500）
+            </label>
+            <select
+              value={variant}
+              onChange={(e) => setVariant(e.target.value)}
+              className="rounded-lg border border-slate-300 px-2.5 py-1 bg-white"
+            >
+              {availableVariants.map((v) => (
+                <option key={v} value={v}>
+                  {v.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <textarea
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            rows={2}
+            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          />
+          <button
+            onClick={handleRun}
+            disabled={running || resuming || !query.trim()}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50 shrink-0"
+          >
+            <Play className="w-4 h-4" />
+            {running ? "执行中..." : "发起售后事务"}
+          </button>
+        </div>
+
+        {errorMsg && (
+          <div className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+            {errorMsg}
+          </div>
+        )}
+      </div>
+
+      {/* Suspended HITL Confirmation Card */}
+      {hitlSessionId && hitlPayload && (
+        <div className="rounded-xl border-2 border-amber-400 bg-amber-50 p-5 shadow-md space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-xs font-bold mb-1.5">
+                LangGraph interrupt() 事务已挂起 · 等待运营审批
+              </div>
+              <h3 className="text-base font-bold text-slate-900">
+                高危大额退款建单确认卡（订单 {String(hitlPayload.order_id || "")}）
+              </h3>
+              <p className="text-sm text-amber-900 mt-1">{String(hitlPayload.reason || "")}</p>
+            </div>
+            <span className="font-mono text-xs text-slate-500">session: {hitlSessionId}</span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="rounded-lg bg-white border border-amber-200 p-3">
+              <div className="text-slate-500">子商品实付小计</div>
+              <div className="text-lg font-bold text-slate-900 mt-0.5">
+                ¥{Number(refundSummary.items_refund_total || 0).toFixed(2)}
+              </div>
+            </div>
+            <div className="rounded-lg bg-white border border-amber-200 p-3">
+              <div className="text-slate-500">跨店满减扣回</div>
+              <div className="text-lg font-bold text-slate-900 mt-0.5">
+                ¥{Number(refundSummary.promo_clawback || 0).toFixed(2)}
+              </div>
+            </div>
+            <div className="rounded-lg bg-white border border-amber-200 p-3">
+              <div className="text-slate-500">运费扣减</div>
+              <div className="text-lg font-bold text-slate-900 mt-0.5">
+                ¥{Number(refundSummary.freight_deduction || 0).toFixed(2)}
+              </div>
+            </div>
+            <div className="rounded-lg bg-white border-2 border-amber-400 p-3">
+              <div className="text-amber-800 font-semibold">最终实退金额</div>
+              <div className="text-lg font-bold text-amber-900 mt-0.5">
+                ¥{Number(refundSummary.final_refund_amount || 0).toFixed(2)}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              onClick={() => handleResume("approve")}
+              disabled={resuming}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              批准建单（Resume & Write SQLite）
+            </button>
+            <button
+              onClick={() => handleResume("reject")}
+              disabled={resuming}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+            >
+              <XCircle className="w-4 h-4" />
+              拒绝自动落单（零写库）
+            </button>
+          </div>
+        </div>
+      )}
+
+      <TracePanel
+        title="实时执行与断点恢复轨迹"
+        badgeText={variant.toUpperCase()}
+        accent="emerald"
+        running={running}
+        events={events}
+        result={result}
+      />
+    </div>
+  );
+}

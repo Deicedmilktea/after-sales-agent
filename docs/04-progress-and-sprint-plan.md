@@ -60,8 +60,8 @@
 ---
 
 ### Sprint 4（Day 8–10）｜可视化工作台、提交包复跑与汇报准备（对应 M4–M5）
-- [ ] **4.1 FastAPI 推理与评测后端**：暴露 SSE 实时轨迹推流、单卡 PEFT 热切换、`Base vs Fine-tuned` 同题双跑、LangGraph `interrupt()` HITL 恢复审批接口与评测报表读取接口
-- [ ] **4.2 Next.js / React 售后履约工作台**：实现四大联动视图（同题左右 PK 台、实时工具证据链与政策版本红绿高亮、HITL 高危确认卡抽屉、400 题 Eval 大盘与 Bad Case Diff）
+- [x] **4.1 FastAPI 推理与评测后端**：已实现 SSE 实时轨迹推流、单卡 PEFT 热切换、`Base vs Fine-tuned` 同题双跑、LangGraph `interrupt()` HITL 恢复审批接口与 400 题 Eval 下钻接口（`tests/test_api_workbench.py` 通过）
+- [x] **4.2 Next.js / React 售后履约工作台**：已实现四大联动视图（同题左右 PK 台、政策版本高亮证据流、HITL 高危确认卡抽屉、400 题 Eval 大盘与 Bad Case Diff），`npm run build` 0 报错通过
 - [ ] **4.3 课程交付包冷启动复跑验收**：校验一键安装/运行说明、数据划分与训练材料、400 题评测包、LoRA 权重与单题复跑对比脚本
 - [ ] **4.4 汇报演示准备与作品集提炼**：整理汇报 PPT 逻辑大纲、关键截图/录屏兜底脚本，以及面向产品/工程评审的核心数据叙事（放 `./private/` 隔离个人材料）
 

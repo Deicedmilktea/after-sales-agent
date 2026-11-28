@@ -13,11 +13,15 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import time
 from pathlib import Path
 from typing import Any
 
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
 import torch
+import torch.nn.functional as F
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from torch.utils.data import Dataset
 from transformers import (
@@ -118,6 +122,42 @@ class PadDataCollator:
         }
 
 
+class SparseAssistantTrainer(Trainer):
+    """Mathematically equivalent Cross-Entropy that projects lm_head ONLY on non-masked tokens.
+
+    Qwen3's 151,936-token vocab materializes ~2.4 GiB of fp32 logits on a 4,000-token sequence
+    even when 90% of labels are -100. Projecting lm_head solely on the ~400 supervised assistant
+    positions cuts logit VRAM by ~10x and speeds up QLoRA on RTX 3060 12GB.
+    """
+
+    def compute_loss(
+        self,
+        model: Any,
+        inputs: dict[str, torch.Tensor],
+        return_outputs: bool = False,
+        num_items_in_batch: Any = None,
+    ) -> torch.Tensor | tuple[torch.Tensor, Any]:
+        labels = inputs["labels"]
+        input_ids = inputs["input_ids"]
+        attention_mask = inputs["attention_mask"]
+
+        unwrapped = model.get_base_model() if hasattr(model, "get_base_model") else model
+        backbone_out = unwrapped.model(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            use_cache=False,
+        )
+        hidden_states = backbone_out.last_hidden_state[:, :-1, :]
+        shift_labels = labels[:, 1:]
+        active_mask = shift_labels != -100
+
+        active_hidden = hidden_states[active_mask]
+        active_labels = shift_labels[active_mask]
+        active_logits = unwrapped.lm_head(active_hidden).float()
+        loss = F.cross_entropy(active_logits, active_labels)
+        return (loss, None) if return_outputs else loss
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train Qwen3-4B QLoRA SFT with assistant-only loss.")
     parser.add_argument("--config", default="configs/eval_config.yaml")
@@ -131,7 +171,7 @@ def main() -> None:
     parser.add_argument("--lora-r", type=int, default=16)
     parser.add_argument("--lora-alpha", type=int, default=32)
     parser.add_argument("--grad-accum", type=int, default=8)
-    parser.add_argument("--max-seq-length", type=int, default=4480)
+    parser.add_argument("--max-seq-length", type=int, default=5120)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -209,7 +249,12 @@ def main() -> None:
     model.print_trainable_parameters()
 
     steps_per_epoch = math.ceil(len(train_examples) / args.grad_accum)
-    print(f"[train_sft] Effective batch={args.grad_accum}, ~{steps_per_epoch} steps/epoch, epochs={args.epochs}")
+    total_steps = max(1, int(steps_per_epoch * args.epochs))
+    warmup_steps = max(1, int(total_steps * 0.08))
+    print(
+        f"[train_sft] Effective batch={args.grad_accum}, ~{steps_per_epoch} steps/epoch, "
+        f"epochs={args.epochs}, warmup_steps={warmup_steps}"
+    )
 
     training_args = TrainingArguments(
         output_dir=str(out_dir),
@@ -219,7 +264,7 @@ def main() -> None:
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.08,
+        warmup_steps=warmup_steps,
         weight_decay=0.01,
         bf16=True,
         optim="paged_adamw_8bit",
@@ -238,7 +283,7 @@ def main() -> None:
         remove_unused_columns=False,
     )
 
-    trainer = Trainer(
+    trainer = SparseAssistantTrainer(
         model=model,
         args=training_args,
         train_dataset=AssistantSFTDataset(train_examples),

@@ -1,0 +1,196 @@
+"use client";
+
+import React, { useState } from "react";
+import { Play, Sparkles } from "lucide-react";
+import { consumeSSE, type PresetItem, type RunResult, type TraceEvent } from "@/lib/api";
+import { TracePanel } from "./TracePanel";
+
+interface CompareViewProps {
+  presets: PresetItem[];
+  availableVariants: string[];
+}
+
+export function CompareView({ presets, availableVariants }: CompareViewProps) {
+  const nonHitlPresets = presets.filter((p) => !p.interactive_hitl);
+  const [selectedPreset, setSelectedPreset] = useState<PresetItem | null>(
+    nonHitlPresets[0] ?? null
+  );
+  const [query, setQuery] = useState<string>(nonHitlPresets[0]?.user_query ?? "");
+  const [sandboxSource, setSandboxSource] = useState<"demo" | "test">(
+    nonHitlPresets[0]?.sandbox_source ?? "demo"
+  );
+  const [caseId, setCaseId] = useState<string | null>(nonHitlPresets[0]?.case_id ?? null);
+
+  const hasSft = availableVariants.includes("sft");
+  const hasAligned = availableVariants.includes("aligned");
+  const [rightVariant, setRightVariant] = useState<"sft" | "aligned">(
+    hasAligned ? "aligned" : "sft"
+  );
+
+  const [runningSide, setRunningSide] = useState<"left" | "right" | null>(null);
+  const [leftEvents, setLeftEvents] = useState<TraceEvent[]>([]);
+  const [rightEvents, setRightEvents] = useState<TraceEvent[]>([]);
+  const [leftResult, setLeftResult] = useState<RunResult | null>(null);
+  const [rightResult, setRightResult] = useState<RunResult | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const selectPreset = (p: PresetItem) => {
+    setSelectedPreset(p);
+    setQuery(p.user_query);
+    setSandboxSource(p.sandbox_source);
+    setCaseId(p.case_id);
+  };
+
+  const handleRunPK = async () => {
+    if (!query.trim()) return;
+    setErrorMsg(null);
+    setLeftEvents([]);
+    setRightEvents([]);
+    setLeftResult(null);
+    setRightResult(null);
+
+    if (!hasSft && rightVariant === "sft") {
+      setErrorMsg("SFT 权重尚未训练导出（./adapters/qwen3-4b-sft），训练完成后即可一键双跑 PK。");
+      return;
+    }
+
+    setRunningSide("left");
+    try {
+      await consumeSSE(
+        "/api/compare/stream",
+        {
+          user_query: query,
+          left_variant: "base",
+          right_variant: rightVariant,
+          sandbox_source: sandboxSource,
+          case_id: caseId,
+        },
+        (eventName, data) => {
+          if (eventName === "status") {
+            setRunningSide(data.side === "right" ? "right" : "left");
+          } else if (eventName === "trace") {
+            const ev = data.event as TraceEvent;
+            if (data.side === "left") {
+              setLeftEvents((prev) => [...prev, ev]);
+            } else {
+              setRightEvents((prev) => [...prev, ev]);
+            }
+          } else if (eventName === "side_done") {
+            const res = data.result as RunResult;
+            if (data.side === "left") {
+              setLeftResult(res);
+            } else {
+              setRightResult(res);
+            }
+          } else if (eventName === "all_done") {
+            setRunningSide(null);
+          }
+        }
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+      setRunningSide(null);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Preset Scenario Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {nonHitlPresets.map((p) => {
+          const active = selectedPreset?.id === p.id;
+          return (
+            <button
+              key={p.id}
+              onClick={() => selectPreset(p)}
+              className={`text-left rounded-xl border p-3.5 transition ${
+                active
+                  ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500"
+                  : "border-slate-200 bg-white hover:border-slate-300"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                  {p.badge}
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">
+                  {p.case_id || p.sandbox_source}
+                </span>
+              </div>
+              <div className="font-semibold text-sm text-slate-900">{p.title}</div>
+              <p className="text-xs text-slate-500 mt-1 line-clamp-2">{p.highlight}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Query Input Bar */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4 text-indigo-600" />
+            同题双跑输入（严格锁定 System Prompt、11 工具、temp=0.0、沙箱快照，仅单卡热切换 PEFT Adapter）
+          </div>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-slate-500">右侧对比权重：</span>
+            <select
+              value={rightVariant}
+              onChange={(e) => setRightVariant(e.target.value as "sft" | "aligned")}
+              className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white"
+            >
+              <option value="sft">QLoRA SFT</option>
+              {hasAligned && <option value="aligned">SFT + DPO</option>}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <textarea
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedPreset(null);
+            }}
+            rows={2}
+            placeholder="输入买家售后口语请求（含订单号）或点击上方典型测试单..."
+            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          />
+          <button
+            onClick={handleRunPK}
+            disabled={runningSide !== null || !query.trim()}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 shrink-0"
+          >
+            <Play className="w-4 h-4" />
+            {runningSide ? "双模型 PK 中..." : "一键同题双跑 PK"}
+          </button>
+        </div>
+
+        {errorMsg && (
+          <div className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+            {errorMsg}
+          </div>
+        )}
+      </div>
+
+      {/* Side-by-Side Comparison Panels */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <TracePanel
+          title="左侧：未微调基座模型"
+          badgeText="Qwen3-4B (Base)"
+          accent="slate"
+          running={runningSide === "left"}
+          events={leftEvents}
+          result={leftResult}
+        />
+        <TracePanel
+          title="右侧：垂类微调模型"
+          badgeText={rightVariant === "aligned" ? "Qwen3-4B (SFT+DPO)" : "Qwen3-4B (SFT)"}
+          accent="emerald"
+          running={runningSide === "right"}
+          events={rightEvents}
+          result={rightResult}
+        />
+      </div>
+    </div>
+  );
+}
