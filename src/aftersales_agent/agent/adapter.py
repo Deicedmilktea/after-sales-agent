@@ -89,6 +89,12 @@ class LocalQwenChatAdapter:
         self._model: Any = None
         self._loaded_adapters: set[str] = set()
         self._is_peft_wrapped: bool = False
+        self._cached_ids: list[int] | None = None
+        self._cached_kv: Any = None
+
+    def clear_kv_cache(self) -> None:
+        self._cached_ids = None
+        self._cached_kv = None
 
     @property
     def active_variant(self) -> str:
@@ -132,6 +138,8 @@ class LocalQwenChatAdapter:
     def set_variant(self, variant: str) -> None:
         """Hot-switch model variant ('base', 'sft', 'aligned') on the same loaded base weights."""
         self.load_base()
+        if variant != self._active_variant:
+            self.clear_kv_cache()
         if variant == "base":
             if self._is_peft_wrapped:
                 self._model.disable_adapter_layers()
@@ -168,6 +176,7 @@ class LocalQwenChatAdapter:
         tools: list[dict[str, Any]],
     ) -> GenerationResult:
         import torch
+        from transformers.cache_utils import DynamicCache
 
         self.load_base()
         prompt_text = self._tokenizer.apply_chat_template(
@@ -177,12 +186,27 @@ class LocalQwenChatAdapter:
             add_generation_prompt=True,
         )
         inputs = self._tokenizer(prompt_text, return_tensors="pt").to(self._model.device)
-        prompt_tokens = int(inputs["input_ids"].shape[1])
+        prompt_ids_list: list[int] = inputs["input_ids"][0].tolist()
+        prompt_tokens = len(prompt_ids_list)
+
+        # Exact longest-common-prefix KV cache reuse (zero-copy crop, bit-identical greedy output)
+        lcp = 0
+        if self._cached_ids is not None and self._cached_kv is not None:
+            limit = min(len(self._cached_ids), prompt_tokens - 1)
+            while lcp < limit and self._cached_ids[lcp] == prompt_ids_list[lcp]:
+                lcp += 1
+        if lcp > 0 and self._cached_kv is not None:
+            self._cached_kv.crop(lcp)
+            cache = self._cached_kv
+        else:
+            cache = DynamicCache()
 
         gen_kwargs: dict[str, Any] = {
             "max_new_tokens": self.config.max_new_tokens,
             "do_sample": self.config.do_sample,
             "pad_token_id": self._tokenizer.pad_token_id or self._tokenizer.eos_token_id,
+            "past_key_values": cache,
+            "return_dict_in_generate": True,
         }
         if self.config.do_sample:
             gen_kwargs["temperature"] = self.config.temperature
@@ -190,11 +214,24 @@ class LocalQwenChatAdapter:
 
         t0 = time.perf_counter()
         with torch.inference_mode():
-            outputs = self._model.generate(**inputs, **gen_kwargs)
+            gen_out = self._model.generate(**inputs, **gen_kwargs)
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
-        generated_ids = outputs[0][prompt_tokens:]
+        full_seq = gen_out.sequences[0]
+        generated_ids = full_seq[prompt_tokens:]
         completion_tokens = int(generated_ids.shape[0])
+
+        # Persist KV cache for subsequent turns & cross-case system+tools prefix reuse
+        new_cache = getattr(gen_out, "past_key_values", None)
+        if new_cache is not None and hasattr(new_cache, "crop"):
+            self._cached_ids = full_seq.tolist()
+            self._cached_kv = new_cache
+            # Align cache length to seq_len - 1 (last generated token wasn't fed forward yet)
+            if self._cached_kv.get_seq_length() < len(self._cached_ids):
+                self._cached_ids = self._cached_ids[: self._cached_kv.get_seq_length()]
+        else:
+            self.clear_kv_cache()
+
         raw_text = self._tokenizer.decode(generated_ids, skip_special_tokens=True)
         content, tool_calls, parse_errors = parse_qwen_tool_calls(raw_text)
 
