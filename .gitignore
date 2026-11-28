@@ -1,0 +1,55 @@
+# Privacy & Secrets (Public Repo Guardrails)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret
+private/
+local_notes/
+
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Model Weights, Checkpoints & Training Logs
+models/
+checkpoints/
+adapters/
+outputs/
+wandb/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+
+# Runtime Databases & Logs
+*.log
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Node / Frontend
+node_modules/
+.next/
+out/
+.turbo/
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

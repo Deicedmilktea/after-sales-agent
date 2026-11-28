@@ -1,0 +1,84 @@
+# 04｜项目进度计划与跨会话交接看板（Sprint Plan & Progress Tracker）
+
+> **定位**：本项目动态进度总控文档，用于追踪「已完成 / 进行中 / 待办」任务清单、关键门控（Gate）结论与跨会话接续上下文。
+>
+> **总目标与压缩节奏**：将原 6 周参考蓝图压缩为 **4 个高密度 Sprint（预计 8–10 天完工）**，确保课程验收硬指标、现场汇报演示与工程化展示作品集全部高质量闭环。
+
+---
+
+## 一、当前状态速览（Status Snapshot）
+
+- **当前所处阶段**：`Sprint 1｜基础设施、11 业务工具、LangGraph 与基座 20 题摸底门控`
+- **已完成里程碑**：`M0 立项与架构定稿`、`Sprint 1.1 / 1.3 / 1.4 / 1.5 / 1.6（Exp-01 Gate-1 全绿）`
+- **当前正在推进**：
+  1. 准备执行 `Exp-02`（`scripts/run_gate20.py --variant base`）20 题基座摸底门控（已完成 1 题实时基座冒烟核查）
+- **已确认工程约定**：
+  - 基座下载源：**ModelScope**（`Qwen/Qwen3-4B-Instruct-2507`）
+  - Layer 3 买家口语化改写策略：采用**轻量模型子 Agent 批量改写**（参考开源中文电商客服口语特征，如 JDDC 风格）+ **确定性正则/脚本强校验**（确保订单号、金额、诉求与 Oracle 真源 100% 一致）
+  - 公开仓库红线：严禁在文档/代码中出现个人隐私、用户名、主机名、绝对路径、真实日历日期或密钥
+  - Git 提交规范：统一使用英文 `Prefix: Details` 格式（如 `feat: ...`、`docs: ...`、`eval: ...`、`fix: ...`、`chore: ...`）
+
+---
+
+## 二、全周期 Sprint 任务清单
+
+### M0｜立项 PRD、架构决策与工程蓝图（已完成）
+- [x] 完成立项 PRD 与电商五道逆向履约 SOP（`./docs/00-prd-and-business-sop.md`）
+- [x] 完成第一性原理架构决策记录 ADR-01 ~ ADR-07（`./docs/01-architecture-decision-records.md`）
+- [x] 完成系统蓝图、11 工具契约、10 表 Schema 与评测规范（`./docs/02-system-blueprint-and-eval-spec.md`）
+- [x] 建立实验日志基线与本地硬件审计 Entry #0（`./docs/03-experiment-and-iteration-log.md`）
+- [x] 建立 `.gitignore` 隐私与权重隔离规则
+- [x] 建立动态进度计划与交接文档（`./docs/04-progress-and-sprint-plan.md`）
+
+---
+
+### Sprint 1（Day 1–2）｜底座基建、11 工具、LangGraph 与基座 20 题摸底（对应 M1）
+- [x] **1.1 环境与仓库骨架**：建立 `pyproject.toml`、`.env.example`、`./.venv`（`uv` 管理，`torch 2.15.0+cu132` CUDA 就绪）及 `src/` / `tests/` / `scripts/` / `configs/` 目录结构
+- [x] **1.2 基座权重拉取**：通过 ModelScope 下载 `Qwen/Qwen3-4B-Instruct-2507` 到 `./models/Qwen3-4B-Instruct-2507` 并校验完整（3 shards，`7.51 GiB`）
+- [x] **1.3 SQLite 10 表沙箱与单一真源规则引擎**：实现建表、只读快照/事务级快速重置、版本化政策匹配、跨店满减分摊与运费/风控/价保/库存确定性逻辑
+- [x] **1.4 11 个业务工具与紧凑 Schema**：完整实现 `get_order_detail` ~ `escalate_to_human` 全部 11 工具、紧凑回执裁剪、标准错误码与前置条件写库拦截
+- [x] **1.5 工具单测与三条标准链路冒烟（Exp-01）**：11 工具正常+异常与三条标准链路 + 状态机 + 判分器 + 20 题 Oracle 共 `23 passed`，已回写 `Exp-01`
+- [x] **1.6 LangGraph 4 节点状态机与本地推理适配器**：实现显式 `StateGraph`（`agent_node` / `tool_node` / `hitl_gate_node` / `fallback_end_node`）、`max_steps=12`、`max_retries=2` 死循环熔断、`LocalQwenChatAdapter`、`configs/eval_config.yaml` 与 JSONL 轨迹落盘
+- [ ] **1.7 基座 20 题摸底门控（Exp-02 Gate）**：使用未微调 `Qwen3-4B-Instruct-2507` 实跑 20 道开发题，核查峰值显存（`< 9.5 GiB`）、单题耗时、`<tool_call>` 模板兼容性与真实基座翻车分布，确认是否维持 4B 或回退 1.7B，回写 `Exp-02`
+
+---
+
+### Sprint 2（Day 3–5）｜700 题防泄漏数据管线、错题纠偏与 QLoRA SFT（对应 M2）
+- [ ] **2.1 确定性场景生成器与规则专家 Oracle**：自动合成 `train=250 / val=50 / test=400` 完整沙箱数据与 0 幻觉 Oracle 轨迹（含工具序列、关键参数、实退/补差金额、有效政策版本与期望 DB Diff）
+- [ ] **2.2 防泄漏红线自检脚本**：自动化校验 `train/val/test` 零重叠 `user_id`/`order_id`/`sku_id`，确认 `POL-v3.0`/`POL-v3.1` 与多异常叠加组合仅出现在 `test`
+- [ ] **2.3 买家口语化改写与一致性核验**：调度轻量模型子 Agent 参考真实电商客服口语特征对场景卡批量口语化改写，并通过脚本强校验订单号/金额/子商品实体未偏离
+- [ ] **2.4 失败轨迹 → 训练样本转换（Exp-03）**：在开发集运行基座模型，收集并归档 ≥3 类典型失败轨迹（跳查凭证建单、串用旧政策、冲突/风控未转人工），纠偏补入训练集并完整记录 `Exp-03`
+- [ ] **2.5 QLoRA SFT 训练与验证集选模（Exp-04）**：在 RTX 3060 12GB 完成 4-bit NF4 QLoRA 训练，依据 `val`（50 题）指标选出最佳 Adapter Checkpoint，验证单卡 PEFT `base` / `sft` 秒级热切换，回写 `Exp-04`
+
+---
+
+### Sprint 3（Day 6–7）｜400 题公平对照评测、Bad Case 归因与进阶对齐（对应 M3）
+- [ ] **3.1 `tau-bench` 风格客观自动判分器**：实现 Tool Accuracy（4 项硬条件）与 Outcome Accuracy（逐件结论 + 政策版本一票否决 + 0.00 金额精度 + DB Diff）自动判分与分桶报表导出
+- [ ] **3.2 400 题全量公平对照评测（Exp-05）**：在锁定 `configs/eval_config.yaml` 仅切权重条件下，跑完 `Base` vs `SFT` 400 题评测（支持断点续跑），核验双指标 ≥80%（目标 ≥85%）并输出三桶差值与失败原因归因表，回写 `Exp-05`
+- [ ] **3.3 进阶对齐决策（可选 Exp-06）**：根据 `Exp-05` 异常边界桶表现决定是否追加基于 SFT 负样本的 **DPO**（形成 `Base vs SFT vs SFT+DPO` 三组对照），回写 `Exp-06`
+
+---
+
+### Sprint 4（Day 8–10）｜可视化工作台、提交包复跑与汇报准备（对应 M4–M5）
+- [ ] **4.1 FastAPI 推理与评测后端**：暴露 SSE 实时轨迹推流、单卡 PEFT 热切换、`Base vs Fine-tuned` 同题双跑、LangGraph `interrupt()` HITL 恢复审批接口与评测报表读取接口
+- [ ] **4.2 Next.js / React 售后履约工作台**：实现四大联动视图（同题左右 PK 台、实时工具证据链与政策版本红绿高亮、HITL 高危确认卡抽屉、400 题 Eval 大盘与 Bad Case Diff）
+- [ ] **4.3 课程交付包冷启动复跑验收**：校验一键安装/运行说明、数据划分与训练材料、400 题评测包、LoRA 权重与单题复跑对比脚本
+- [ ] **4.4 汇报演示准备与作品集提炼**：整理汇报 PPT 逻辑大纲、关键截图/录屏兜底脚本，以及面向产品/工程评审的核心数据叙事（放 `./private/` 隔离个人材料）
+
+---
+
+## 三、关键门控（Gates）与变更日志
+
+| Gate | 检查内容 | 通过标准 | 当前状态 |
+| :--- | :--- | :--- | :---: |
+| **Gate-1（Exp-01）** | 11 工具单测与 3 条标准链路 | 正常+异常全绿；8 步轨迹 Token 稳定在 `2,000–3,000` 内 | ✅ 已通过（`23/23`） |
+| **Gate-2（Exp-02）** | `Qwen3-4B-Instruct-2507` 20 题摸底 | 峰值显存 `< 9.5 GiB`；单题耗时可控；工具格式无接入 Bug 且存在真实提升空间 | 🕒 待执行 |
+| **Gate-3（防泄漏）** | 700 题切分与 Oracle 一致性 | `train/val/test` 零实例重叠；`POL-v3.x` 仅在 `test`；Oracle 100% 通过自身判分器 | 🕒 待执行 |
+| **Gate-4（Exp-05）** | 400 题公平对照 | Tool Acc 与 Outcome Acc 均 ≥ 80%（冲刺 ≥ 85%）；严格仅切权重 | 🕒 待执行 |
+
+---
+
+## 四、跨会话接续说明（Session Handoff Notes）
+
+- **最新交接点**：Sprint 1 的环境、10 表沙箱、规则引擎、11 业务工具、4 节点 LangGraph、客观自动判分器与 20 题 Gate 基准均已实现并通过 `23/23` 测试（`Exp-01` 已回写）；`Qwen3-4B-Instruct-2507` 正在 ModelScope 下载，完成后即刻运行 `Exp-02`（20 题基座摸底门控）。
+- **下次恢复会话必读顺序**：先读本文件（`./docs/04-progress-and-sprint-plan.md`）确认勾选状态与最新交接点，再按需查阅 `./docs/02-system-blueprint-and-eval-spec.md` 与 `./docs/03-experiment-and-iteration-log.md`。
