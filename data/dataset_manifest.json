@@ -1,0 +1,95 @@
+{
+  "splits": {
+    "train": {
+      "split": "train",
+      "total": 250,
+      "basic": 80,
+      "cross_tool": 90,
+      "exception": 80,
+      "oracle_pass": 250,
+      "policy_version_hist": {
+        "POL-v1.0": 49,
+        "POL-v2.0": 177
+      },
+      "db_path": "data/sandbox_train.sqlite",
+      "cases_path": "data/train_cases.jsonl",
+      "oracle_path": "data/train_oracle_sft.jsonl"
+    },
+    "val": {
+      "split": "val",
+      "total": 50,
+      "basic": 15,
+      "cross_tool": 20,
+      "exception": 15,
+      "oracle_pass": 50,
+      "policy_version_hist": {
+        "POL-v1.0": 13,
+        "POL-v2.0": 31
+      },
+      "db_path": "data/sandbox_val.sqlite",
+      "cases_path": "data/val_cases.jsonl",
+      "oracle_path": "data/val_oracle_sft.jsonl"
+    },
+    "test": {
+      "split": "test",
+      "total": 400,
+      "basic": 120,
+      "cross_tool": 160,
+      "exception": 120,
+      "oracle_pass": 400,
+      "policy_version_hist": {
+        "POL-v1.0": 58,
+        "POL-v2.0": 147,
+        "POL-v3.0": 86,
+        "POL-v3.1": 79
+      },
+      "db_path": "data/sandbox_test.sqlite",
+      "cases_path": "data/test_cases.jsonl",
+      "oracle_path": "data/test_oracle_sft.jsonl"
+    }
+  },
+  "anti_leakage_audit": {
+    "status": "PASSED_ALL_ANTI_LEAKAGE_CHECKS",
+    "counts": {
+      "train": {
+        "users": 100,
+        "orders": 234,
+        "sub_orders": 336,
+        "skus": 76,
+        "products": 15,
+        "unit_prices": 15,
+        "policies": 2,
+        "archetypes": 24
+      },
+      "val": {
+        "users": 100,
+        "orders": 46,
+        "sub_orders": 68,
+        "skus": 26,
+        "products": 12,
+        "unit_prices": 12,
+        "policies": 2,
+        "archetypes": 24
+      },
+      "test": {
+        "users": 100,
+        "orders": 380,
+        "sub_orders": 585,
+        "skus": 152,
+        "products": 15,
+        "unit_prices": 15,
+        "policies": 4,
+        "archetypes": 27
+      }
+    },
+    "test_only_policies": [
+      "POL-v3.0",
+      "POL-v3.1"
+    ],
+    "test_only_archetypes": [
+      "C8_TEST_COMPOUND_3ITEM_SPLIT",
+      "C9_TEST_COMPOUND_PP_AND_CONFLICT",
+      "E12_TEST_COMPOUND_OOS_AND_EXCLUDED_PP"
+    ]
+  }
+}

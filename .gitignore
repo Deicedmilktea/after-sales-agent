@@ -39,6 +39,9 @@ wandb/
 *.sqlite-journal
 *.sqlite-wal
 *.sqlite-shm
+data/rewrite_inputs/
+data/rewrites/
+data/test_oracle_sft.jsonl
 
 # Node / Frontend
 node_modules/
