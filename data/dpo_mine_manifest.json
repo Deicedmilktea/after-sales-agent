@@ -1,0 +1,44 @@
+{
+  "dpo_mine": {
+    "split": "dpo_mine",
+    "total": 120,
+    "basic": 6,
+    "cross_tool": 70,
+    "exception": 44,
+    "oracle_pass": 120,
+    "policy_version_hist": {
+      "POL-v1.0": 31,
+      "POL-v2.0": 77
+    },
+    "db_path": "data/sandbox_dpo_mine.sqlite",
+    "cases_path": "data/dpo_mine_cases.jsonl",
+    "oracle_path": "data/dpo_mine_oracle_sft.jsonl"
+  },
+  "anti_leakage_audit": {
+    "status": "PASSED_ZERO_LEAKAGE_AUDIT",
+    "dpo_mine_counts": {
+      "users": 100,
+      "orders": 112,
+      "sub_orders": 192,
+      "skus": 44,
+      "products": 15,
+      "unit_prices": 15,
+      "policies": 2,
+      "archetypes": 24
+    },
+    "dpo_mine_policies": [
+      "POL-v1.0",
+      "POL-v2.0"
+    ],
+    "overlap_with_test": {
+      "users": 0,
+      "orders": 0,
+      "sub_orders": 0,
+      "skus": 0,
+      "products": 0,
+      "unit_prices": 0
+    },
+    "v3_policy_count_in_dpo_mine": 0,
+    "test_only_archetype_count_in_dpo_mine": 0
+  }
+}

@@ -93,6 +93,37 @@ TEST_PRODUCTS: tuple[ProductSpec, ...] = (
     ProductSpec("HIGH_02", "极地防风防水羽绒冲锋衣", "OUTDOOR", ("冰川蓝-L", "冰川蓝-XL", "炭黑-XL"), 668.0, True),
 )
 
+# Disjoint DPO mining product pool (*7 price endings; zero overlap with train *9 / val *5 / test *8)
+DPO_MINE_PRODUCTS: tuple[ProductSpec, ...] = (
+    ProductSpec("APP_01", "美式复古水洗牛仔外套", "APPAREL", ("靛蓝-M", "靛蓝-L", "浅蓝-L", "靛蓝-XL"), 197.0, True),
+    ProductSpec("APP_02", "精梳棉条纹宽松针织衫", "APPAREL", ("米杏-M", "米杏-L", "深灰-L", "米杏-XL"), 157.0, True),
+    ProductSpec("APP_03", "高腰垂坠休闲阔腿西裤", "APPAREL", ("冷棕-M", "冷棕-L", "炭灰-L", "冷棕-XL"), 217.0, True),
+    ProductSpec("ELEC_01", "低延迟蓝牙游戏头戴耳麦", "ELECTRONICS", ("暗夜黑-标准", "冰河白-标准"), 277.0, False),
+    ProductSpec("ELEC_02", "高速雷电扩展坞十合一", "ELECTRONICS", ("深空银-Pro", "曜石黑-Pro"), 177.0, False),
+    ProductSpec("ELEC_03", "客制化热插拔无线小键盘", "ELECTRONICS", ("雾灰-红轴", "奶白-红轴"), 337.0, False),
+    ProductSpec("OUT_01", "全天候透气防雨冲锋外套", "OUTDOOR", ("深林绿-M", "深林绿-L", "岩黑-L", "深林绿-XL"), 377.0, True),
+    ProductSpec("OUT_02", "轻量防泼水弹力登山长裤", "OUTDOOR", ("卡其灰-M", "卡其灰-L", "军绿-L", "卡其灰-XL"), 247.0, True),
+    ProductSpec("OUT_03", "超轻铝合金折叠露营桌椅", "OUTDOOR", ("砂岩色-标准", "橄榄绿-标准"), 307.0, True),
+    ProductSpec("FRESH_01", "低温冷链冰鲜黑虎虾仁", "FRESH_FOOD", ("1kg净重装", "2kg家庭装"), 137.0, True),
+    ProductSpec("FRESH_02", "现摘脆甜红富士礼盒果", "FRESH_FOOD", ("5斤精选", "10斤礼盒"), 117.0, True),
+    ProductSpec("BEAUTY_01", "多肽紧致修护抗皱精华液", "BEAUTY", ("30ml", "60ml"), 407.0, False),
+    ProductSpec("BEAUTY_02", "积雪草舒缓洁面泡沫慕斯", "BEAUTY", ("180ml", "360ml"), 127.0, False),
+    ProductSpec("HIGH_01", "智能除菌静音无雾加湿器", "ELECTRONICS", ("皓雪白-Pro", "烟灰-Pro"), 607.0, True),
+    ProductSpec("HIGH_02", "高蓬松度鹅绒极寒冲锋服", "OUTDOOR", ("藏青-L", "藏青-XL", "黑灰-XL"), 657.0, True),
+)
+
+DPO_MINE_SPLIT_CONFIG = SplitConfig(
+    split="dpo_mine",
+    prefix="DM",
+    basic_count=6,
+    cross_tool_count=70,
+    exception_count=44,
+    seed=202699,
+    products=DPO_MINE_PRODUCTS,
+    allow_v3_policies=False,
+    allow_test_compounds=False,
+)
+
 SPLIT_CONFIGS: dict[str, SplitConfig] = {
     "train": SplitConfig(
         split="train",
