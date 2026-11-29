@@ -65,29 +65,15 @@ export interface RunResult {
   };
 }
 
-export function getDirectApiBase(): string {
-  if (process.env.NEXT_PUBLIC_API_BASE) {
-    return process.env.NEXT_PUBLIC_API_BASE.replace(/\/$/, "");
-  }
-  if (typeof window !== "undefined") {
-    const host = window.location.hostname;
-    if (host === "localhost" || host === "127.0.0.1") {
-      return "http://127.0.0.1:8000";
-    }
-    return `${window.location.protocol}//${host}:8000`;
-  }
-  return "http://127.0.0.1:8000";
-}
-
 export async function consumeSSE(
   url: string,
   body: Record<string, unknown>,
   onEvent: (eventName: string, data: Record<string, unknown>) => void,
   signal?: AbortSignal
 ): Promise<void> {
-  // Connect directly to FastAPI for SSE so Next.js rewrites() cannot buffer the stream until close.
-  const targetUrl = url.startsWith("http") ? url : `${getDirectApiBase()}${url}`;
-  const res = await fetch(targetUrl, {
+  // Uses same-origin Next.js unbuffered Route Handlers (/api/*/stream) so single-port
+  // SSH forwarding (only port 3000) works with zero proxy buffering and zero CORS issues.
+  const res = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
