@@ -12,7 +12,7 @@ Strict zero-leakage guarantee:
 from __future__ import annotations
 
 import argparse
-import copy
+import dataclasses
 import json
 import time
 from collections import Counter
@@ -99,15 +99,13 @@ def main() -> None:
     rollouts_path = work_dir / "mined_rollouts.jsonl"
 
     base_cfg = load_eval_config(args.config)
-    greedy_cfg = copy.deepcopy(base_cfg)
-    greedy_cfg.do_sample = False
-    greedy_cfg.temperature = 0.0
-    greedy_cfg.top_p = 1.0
-
-    stoch_cfg = copy.deepcopy(base_cfg)
-    stoch_cfg.do_sample = True
-    stoch_cfg.temperature = args.stochastic_temp
-    stoch_cfg.top_p = args.stochastic_top_p
+    greedy_cfg = dataclasses.replace(base_cfg, do_sample=False, temperature=0.0, top_p=1.0)
+    stoch_cfg = dataclasses.replace(
+        base_cfg,
+        do_sample=True,
+        temperature=args.stochastic_temp,
+        top_p=args.stochastic_top_p,
+    )
 
     # Load one shared 4-bit adapter (LCP KV-cached)
     adapter = LocalQwenChatAdapter(greedy_cfg)
