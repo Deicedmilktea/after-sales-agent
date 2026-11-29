@@ -19,6 +19,7 @@ export function HitlView({ presets, availableVariants }: HitlViewProps) {
   const [interactiveHitl, setInteractiveHitl] = useState<boolean>(true);
   const [running, setRunning] = useState<boolean>(false);
   const [events, setEvents] = useState<TraceEvent[]>([]);
+  const [streamingText, setStreamingText] = useState<string>("");
   const [result, setResult] = useState<RunResult | null>(null);
 
   // Suspended LangGraph interrupt() state
@@ -32,6 +33,7 @@ export function HitlView({ presets, availableVariants }: HitlViewProps) {
     setRunning(true);
     setErrorMsg(null);
     setEvents([]);
+    setStreamingText("");
     setResult(null);
     setHitlSessionId(null);
     setHitlPayload(null);
@@ -46,14 +48,28 @@ export function HitlView({ presets, availableVariants }: HitlViewProps) {
           interactive_hitl: interactiveHitl,
         },
         (eventName, data) => {
-          if (eventName === "trace") {
-            setEvents((prev) => [...prev, data.event as TraceEvent]);
+          if (eventName === "token") {
+            setStreamingText((prev) => prev + String(data.delta || ""));
+          } else if (eventName === "trace") {
+            const ev = data.event as TraceEvent;
+            setEvents((prev) => [...prev, ev]);
+            if (
+              ev.node === "tool_node" ||
+              (ev.node === "agent_node" && Array.isArray(ev.tool_calls) && ev.tool_calls.length > 0)
+            ) {
+              setStreamingText("");
+            }
           } else if (eventName === "hitl_interrupt") {
             setHitlSessionId(String(data.session_id));
             setHitlPayload((data.hitl_payload as Record<string, unknown>) || {});
+            setStreamingText("");
             setRunning(false);
           } else if (eventName === "done") {
             setResult(data as unknown as RunResult);
+            setStreamingText("");
+            setRunning(false);
+          } else if (eventName === "error") {
+            setErrorMsg(String(data.message || "流式推理发生错误"));
             setRunning(false);
           }
         }
@@ -218,6 +234,7 @@ export function HitlView({ presets, availableVariants }: HitlViewProps) {
         running={running}
         events={events}
         result={result}
+        streamingText={streamingText}
       />
     </div>
   );

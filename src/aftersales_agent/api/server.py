@@ -6,6 +6,7 @@ import asyncio
 import dataclasses
 import json
 import uuid
+from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 from typing import Any, Literal
 
@@ -102,18 +103,25 @@ class _WorkbenchRuntime:
         sandbox_source: str,
         interactive_hitl: bool,
         case_id: str | None,
+        on_trace_event: Callable[[dict[str, Any]], None] | None = None,
+        on_token: Callable[[str], None] | None = None,
     ) -> dict[str, Any]:
         sb = self.make_sandbox(sandbox_source)
         ts = AfterSalesToolset(sb, enforce_session_prereqs=True)
-        runner = AfterSalesAgentRunner(self.adapter, ts, self.config)
+        runner = AfterSalesAgentRunner(self.adapter, ts, self.config, on_token=on_token)
         sid = f"wb_{variant}_{uuid.uuid4().hex[:8]}"
-        rec = runner.run(
-            user_query=user_query,
-            model_variant=variant,
-            interactive_hitl=interactive_hitl,
-            session_id=sid,
-            case_id=case_id,
-        )
+        try:
+            rec = runner.run(
+                user_query=user_query,
+                model_variant=variant,
+                interactive_hitl=interactive_hitl,
+                session_id=sid,
+                case_id=case_id,
+                on_trace_event=on_trace_event,
+            )
+        except BaseException:
+            sb.close()
+            raise
         if rec["interrupted"]:
             self.hitl_sessions[sid] = (runner, sb)
         else:
@@ -144,6 +152,88 @@ def _sse(event: str, data: dict[str, Any]) -> dict[str, str]:
     return {"event": event, "data": json.dumps(data, ensure_ascii=False)}
 
 
+_SSE_HEADERS = {
+    "Cache-Control": "no-cache, no-transform",
+    "X-Accel-Buffering": "no",
+}
+
+
+async def _stream_episode(
+    rt: _WorkbenchRuntime,
+    *,
+    user_query: str,
+    variant: str,
+    sandbox_source: str,
+    interactive_hitl: bool,
+    case_id: str | None,
+    side: str | None = None,
+) -> AsyncIterator[dict[str, str]]:
+    """Run one episode on a worker thread and emit trace steps + reply tokens in real time."""
+    status_payload: dict[str, Any] = {"stage": "running", "variant": variant}
+    if side is not None:
+        status_payload["side"] = side
+    yield _sse("status", status_payload)
+
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
+
+    def _on_trace(ev: dict[str, Any]) -> None:
+        payload: dict[str, Any] = {"variant": variant, "event": ev}
+        if side is not None:
+            payload["side"] = side
+        loop.call_soon_threadsafe(queue.put_nowait, ("trace", payload))
+
+    def _on_token(chunk: str) -> None:
+        payload: dict[str, Any] = {"variant": variant, "delta": chunk}
+        if side is not None:
+            payload["side"] = side
+        loop.call_soon_threadsafe(queue.put_nowait, ("token", payload))
+
+    def _worker() -> None:
+        try:
+            rec = rt._run_sync(
+                user_query=user_query,
+                variant=variant,
+                sandbox_source=sandbox_source,
+                interactive_hitl=interactive_hitl,
+                case_id=case_id,
+                on_trace_event=_on_trace,
+                on_token=_on_token,
+            )
+            loop.call_soon_threadsafe(queue.put_nowait, ("_finished", rec))
+        except BaseException as exc:  # noqa: BLE001
+            loop.call_soon_threadsafe(queue.put_nowait, ("_error", exc))
+
+    async with rt.gpu_lock:
+        worker_task = asyncio.create_task(asyncio.to_thread(_worker))
+        try:
+            while True:
+                kind, data = await queue.get()
+                if kind == "_error":
+                    yield _sse("error", {"message": str(data), "variant": variant, "side": side})
+                    break
+                if kind == "_finished":
+                    rec = data
+                    if side is not None:
+                        yield _sse("side_done", {"side": side, "variant": variant, "result": rec})
+                    elif rec.get("interrupted"):
+                        yield _sse(
+                            "hitl_interrupt",
+                            {
+                                "session_id": rec["session_id"],
+                                "variant": variant,
+                                "hitl_payload": rec["hitl_payload"],
+                                "step_count": rec["step_count"],
+                            },
+                        )
+                    else:
+                        yield _sse("done", rec)
+                    break
+                yield _sse(kind, data)
+        finally:
+            await worker_task
+
+
 def create_app() -> FastAPI:
     application = FastAPI(
         title="E-Commerce After-Sales Agent Workbench API",
@@ -152,7 +242,7 @@ def create_app() -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
-        allow_credentials=True,
+        allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -186,33 +276,18 @@ def create_app() -> FastAPI:
             )
 
         async def event_gen():
-            yield _sse("status", {"stage": "running", "variant": req.variant})
-            async with rt.gpu_lock:
-                rec = await asyncio.to_thread(
-                    rt._run_sync,
-                    req.user_query,
-                    req.variant,
-                    req.sandbox_source,
-                    req.interactive_hitl,
-                    req.case_id,
-                )
-            for ev in rec.get("trace_events", []):
-                yield _sse("trace", {"variant": req.variant, "event": ev})
-                await asyncio.sleep(0.03)
-            if rec.get("interrupted"):
-                yield _sse(
-                    "hitl_interrupt",
-                    {
-                        "session_id": rec["session_id"],
-                        "variant": req.variant,
-                        "hitl_payload": rec["hitl_payload"],
-                        "step_count": rec["step_count"],
-                    },
-                )
-            else:
-                yield _sse("done", rec)
+            async for item in _stream_episode(
+                rt,
+                user_query=req.user_query,
+                variant=req.variant,
+                sandbox_source=req.sandbox_source,
+                interactive_hitl=req.interactive_hitl,
+                case_id=req.case_id,
+                side=None,
+            ):
+                yield item
 
-        return EventSourceResponse(event_gen())
+        return EventSourceResponse(event_gen(), headers=_SSE_HEADERS)
 
     @application.post("/api/compare/stream")
     async def compare_stream(req: CompareStreamRequest) -> EventSourceResponse:
@@ -223,23 +298,19 @@ def create_app() -> FastAPI:
 
         async def event_gen():
             for side, variant in (("left", req.left_variant), ("right", req.right_variant)):
-                yield _sse("status", {"side": side, "variant": variant, "stage": "running"})
-                async with rt.gpu_lock:
-                    rec = await asyncio.to_thread(
-                        rt._run_sync,
-                        req.user_query,
-                        variant,
-                        req.sandbox_source,
-                        False,
-                        req.case_id,
-                    )
-                for ev in rec.get("trace_events", []):
-                    yield _sse("trace", {"side": side, "variant": variant, "event": ev})
-                    await asyncio.sleep(0.02)
-                yield _sse("side_done", {"side": side, "variant": variant, "result": rec})
+                async for item in _stream_episode(
+                    rt,
+                    user_query=req.user_query,
+                    variant=variant,
+                    sandbox_source=req.sandbox_source,
+                    interactive_hitl=False,
+                    case_id=req.case_id,
+                    side=side,
+                ):
+                    yield item
             yield _sse("all_done", {"status": "completed"})
 
-        return EventSourceResponse(event_gen())
+        return EventSourceResponse(event_gen(), headers=_SSE_HEADERS)
 
     @application.post("/api/hitl/resume")
     async def hitl_resume(req: HitlResumeRequest) -> dict[str, Any]:

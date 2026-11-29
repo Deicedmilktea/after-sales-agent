@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal
 
@@ -85,11 +86,18 @@ def build_aftersales_graph(
     toolset: AfterSalesToolset,
     config: EvalConfig,
     checkpointer: Any | None = None,
+    on_token: Callable[[str], None] | None = None,
 ):
     """Build and compile the explicit 4-node LangGraph StateGraph."""
 
     def agent_node(state: AgentState) -> dict[str, Any]:
-        gen = adapter.generate(state["messages"], TOOL_DEFINITIONS)
+        if on_token is not None:
+            try:
+                gen = adapter.generate(state["messages"], TOOL_DEFINITIONS, on_token=on_token)
+            except TypeError:
+                gen = adapter.generate(state["messages"], TOOL_DEFINITIONS)
+        else:
+            gen = adapter.generate(state["messages"], TOOL_DEFINITIONS)
         step_num = state["step_count"] + 1
 
         assistant_msg: dict[str, Any] = {"role": "assistant", "content": gen.content}
@@ -305,6 +313,7 @@ class AfterSalesAgentRunner:
         adapter: ChatModelAdapter,
         toolset: AfterSalesToolset,
         config: EvalConfig,
+        on_token: Callable[[str], None] | None = None,
     ) -> None:
         self.adapter = adapter
         self.toolset = toolset
@@ -315,6 +324,7 @@ class AfterSalesAgentRunner:
             toolset=toolset,
             config=config,
             checkpointer=self.checkpointer,
+            on_token=on_token,
         )
 
     def _initial_state(
@@ -354,16 +364,27 @@ class AfterSalesAgentRunner:
         session_id: str | None = None,
         case_id: str | None = None,
         trace_log_path: str | Path | None = None,
+        on_trace_event: Callable[[dict[str, Any]], None] | None = None,
     ) -> dict[str, Any]:
-        """Run one episode from a clean session prereq state."""
+        """Run one episode from a clean session prereq state with optional live step callback."""
         self.adapter.set_variant(model_variant)
         self.toolset.reset_session_state()
         sid = session_id or f"sess_{uuid.uuid4().hex[:10]}"
         init_state = self._initial_state(user_query, sid, model_variant, interactive_hitl)
         thread_cfg = {"configurable": {"thread_id": sid}}
 
-        result = self.graph.invoke(init_state, config=thread_cfg)
-        snapshot = self.graph.get_state(thread_cfg)
+        if on_trace_event is not None:
+            emitted_count = 0
+            for chunk in self.graph.stream(init_state, config=thread_cfg, stream_mode="values"):
+                events = chunk.get("trace_events", [])
+                while emitted_count < len(events):
+                    on_trace_event(events[emitted_count])
+                    emitted_count += 1
+            snapshot = self.graph.get_state(thread_cfg)
+            result = dict(snapshot.values)
+        else:
+            result = self.graph.invoke(init_state, config=thread_cfg)
+            snapshot = self.graph.get_state(thread_cfg)
         interrupted = bool(snapshot.next) and bool(snapshot.tasks)
         hitl_payload = None
         if interrupted and snapshot.tasks and snapshot.tasks[0].interrupts:

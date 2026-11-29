@@ -30,6 +30,8 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
   const [runningSide, setRunningSide] = useState<"left" | "right" | null>(null);
   const [leftEvents, setLeftEvents] = useState<TraceEvent[]>([]);
   const [rightEvents, setRightEvents] = useState<TraceEvent[]>([]);
+  const [leftStreamingText, setLeftStreamingText] = useState<string>("");
+  const [rightStreamingText, setRightStreamingText] = useState<string>("");
   const [leftResult, setLeftResult] = useState<RunResult | null>(null);
   const [rightResult, setRightResult] = useState<RunResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -46,6 +48,8 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
     setErrorMsg(null);
     setLeftEvents([]);
     setRightEvents([]);
+    setLeftStreamingText("");
+    setRightStreamingText("");
     setLeftResult(null);
     setRightResult(null);
 
@@ -68,20 +72,36 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
         (eventName, data) => {
           if (eventName === "status") {
             setRunningSide(data.side === "right" ? "right" : "left");
+          } else if (eventName === "token") {
+            const delta = String(data.delta || "");
+            if (data.side === "left") {
+              setLeftStreamingText((prev) => prev + delta);
+            } else {
+              setRightStreamingText((prev) => prev + delta);
+            }
           } else if (eventName === "trace") {
             const ev = data.event as TraceEvent;
+            const clearsDraft =
+              ev.node === "tool_node" ||
+              (ev.node === "agent_node" && Array.isArray(ev.tool_calls) && ev.tool_calls.length > 0);
             if (data.side === "left") {
               setLeftEvents((prev) => [...prev, ev]);
+              if (clearsDraft) setLeftStreamingText("");
             } else {
               setRightEvents((prev) => [...prev, ev]);
+              if (clearsDraft) setRightStreamingText("");
             }
           } else if (eventName === "side_done") {
             const res = data.result as RunResult;
             if (data.side === "left") {
               setLeftResult(res);
+              setLeftStreamingText("");
             } else {
               setRightResult(res);
+              setRightStreamingText("");
             }
+          } else if (eventName === "error") {
+            setErrorMsg(String(data.message || "流式推理发生错误"));
           } else if (eventName === "all_done") {
             setRunningSide(null);
           }
@@ -181,6 +201,7 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
           running={runningSide === "left"}
           events={leftEvents}
           result={leftResult}
+          streamingText={leftStreamingText}
         />
         <TracePanel
           title="右侧：垂类微调模型"
@@ -189,6 +210,7 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
           running={runningSide === "right"}
           events={rightEvents}
           result={rightResult}
+          streamingText={rightStreamingText}
         />
       </div>
     </div>

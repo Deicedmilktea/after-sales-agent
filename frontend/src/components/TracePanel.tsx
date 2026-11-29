@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -19,6 +19,7 @@ interface TracePanelProps {
   running: boolean;
   events: TraceEvent[];
   result: RunResult | null;
+  streamingText?: string;
 }
 
 export function TracePanel({
@@ -28,8 +29,18 @@ export function TracePanel({
   running,
   events,
   result,
+  streamingText = "",
 }: TracePanelProps) {
   const toolEvents = events.filter((e) => e.node === "tool_node");
+  const agentSteps = events.filter((e) => e.node === "agent_node").length;
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [toolEvents.length]);
+
   const borderAccent =
     accent === "emerald" ? "border-emerald-200 bg-white" : "border-slate-200 bg-white";
   const headerAccent =
@@ -55,7 +66,10 @@ export function TracePanel({
         <div className="flex items-center gap-3 text-xs text-slate-600">
           {running && (
             <span className="inline-flex items-center gap-1 text-indigo-600 font-medium animate-pulse">
-              <Clock className="w-3.5 h-3.5" /> 推理执行中...
+              <Clock className="w-3.5 h-3.5" />
+              {streamingText
+                ? "正在流式输出答复..."
+                : `推理执行中（第 ${agentSteps + 1} 步）...`}
             </span>
           )}
           {result && (
@@ -99,7 +113,7 @@ export function TracePanel({
               {running ? "等待模型发出首个工具调用..." : "暂无工具调用记录"}
             </div>
           ) : (
-            <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+            <div ref={scrollRef} className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {toolEvents.map((ev, idx) => {
                 const res = (ev.result || {}) as Record<string, unknown>;
                 const isOk = res.ok !== false;
@@ -218,19 +232,29 @@ export function TracePanel({
           </div>
         )}
 
-        {/* Final Reply */}
-        {result && (
+        {/* Final Reply (Live Typewriter Streaming or Completed) */}
+        {(result || (running && streamingText)) && (
           <div className="rounded-lg border border-slate-200 bg-white p-3">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-semibold text-slate-600">买家端终局答复</span>
-              {result.terminated_reason !== "COMPLETED" && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
-                  <AlertTriangle className="w-3 h-3" /> {result.terminated_reason}
+              {!result && running ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded animate-pulse">
+                  实时流式生成中
                 </span>
+              ) : (
+                result &&
+                result.terminated_reason !== "COMPLETED" && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
+                    <AlertTriangle className="w-3 h-3" /> {result.terminated_reason}
+                  </span>
+                )
               )}
             </div>
             <div className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">
-              {result.final_response || "（无文本输出）"}
+              {result ? result.final_response || "（无文本输出）" : streamingText}
+              {!result && running && (
+                <span className="inline-block w-1.5 h-4 ml-0.5 bg-indigo-500 animate-pulse align-middle" />
+              )}
             </div>
           </div>
         )}

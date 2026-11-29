@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -174,8 +176,10 @@ class LocalQwenChatAdapter:
         self,
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]],
+        on_token: Callable[[str], None] | None = None,
     ) -> GenerationResult:
         import torch
+        from transformers import TextIteratorStreamer
         from transformers.cache_utils import DynamicCache
 
         self.load_base()
@@ -216,8 +220,66 @@ class LocalQwenChatAdapter:
             gen_kwargs["top_p"] = self.config.top_p
 
         t0 = time.perf_counter()
-        with torch.inference_mode():
-            gen_out = self._model.generate(**inputs, **gen_kwargs)
+        if on_token is not None:
+            streamer = TextIteratorStreamer(
+                self._tokenizer, skip_prompt=True, skip_special_tokens=True
+            )
+            gen_kwargs["streamer"] = streamer
+            result_box: dict[str, Any] = {}
+            err_box: dict[str, BaseException] = {}
+
+            def _run_gen() -> None:
+                try:
+                    with torch.inference_mode():
+                        result_box["out"] = self._model.generate(**inputs, **gen_kwargs)
+                except BaseException as exc:  # noqa: BLE001
+                    err_box["err"] = exc
+
+            worker = threading.Thread(target=_run_gen, daemon=True)
+            worker.start()
+
+            # Stream readable reply tokens live while suppressing raw <tool_call> / <think> blocks
+            pending_buf = ""
+            suppress_block = False
+            for chunk in streamer:
+                if not chunk:
+                    continue
+                if suppress_block:
+                    continue
+                pending_buf += chunk
+                cut_idx = -1
+                for marker in ("<tool_call", "<think"):
+                    pos = pending_buf.find(marker)
+                    if pos != -1 and (cut_idx == -1 or pos < cut_idx):
+                        cut_idx = pos
+                if cut_idx != -1:
+                    if cut_idx > 0:
+                        on_token(pending_buf[:cut_idx])
+                    pending_buf = ""
+                    suppress_block = True
+                    continue
+                last_lt = pending_buf.rfind("<")
+                if last_lt != -1 and len(pending_buf) - last_lt < 12:
+                    if last_lt > 0:
+                        on_token(pending_buf[:last_lt])
+                    pending_buf = pending_buf[last_lt:]
+                    continue
+                on_token(pending_buf)
+                pending_buf = ""
+            if (
+                pending_buf
+                and not suppress_block
+                and not pending_buf.lstrip().startswith(("<tool_call", "<think"))
+            ):
+                on_token(pending_buf)
+
+            worker.join()
+            if "err" in err_box:
+                raise err_box["err"]
+            gen_out = result_box["out"]
+        else:
+            with torch.inference_mode():
+                gen_out = self._model.generate(**inputs, **gen_kwargs)
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
         full_seq = gen_out.sequences[0]

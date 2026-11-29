@@ -35,11 +35,17 @@ class ScriptedMockAdapter:
         self,
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]],
+        on_token: Any | None = None,
     ) -> GenerationResult:
         if self.idx >= len(self.turns):
-            return GenerationResult(content="已完成处理。")
-        res = self.turns[self.idx]
-        self.idx += 1
+            res = GenerationResult(content="已完成处理。")
+        else:
+            res = self.turns[self.idx]
+            self.idx += 1
+        if on_token is not None and res.content and not res.tool_calls:
+            for ch in (res.content[:4], res.content[4:]):
+                if ch:
+                    on_token(ch)
         return res
 
 
@@ -237,4 +243,30 @@ def test_langgraph_hitl_interrupt_and_resume_approve_and_reject() -> None:
     rejected = runner2.resume_hitl("hitl_reject", {"decision": "reject"})
     assert rejected["terminated_reason"] == "HITL_REJECTED"
     assert len(rejected["db_state"]["aftersales_tickets"]) == 0
+    sb.close()
+
+
+def test_langgraph_streaming_callbacks_emit_incrementally() -> None:
+    sb = build_smoke_sandbox()
+    ts = AfterSalesToolset(sb)
+    cfg = load_eval_config()
+    adapter = ScriptedMockAdapter(
+        [
+            GenerationResult("", _tc("get_order_detail", {"order_id": "ORD_SMOKE_PP"})),
+            GenerationResult("已查询订单详情，可为您继续办理。"),
+        ]
+    )
+    streamed_events: list[dict[str, Any]] = []
+    streamed_tokens: list[str] = []
+
+    runner = AfterSalesAgentRunner(adapter, ts, cfg, on_token=streamed_tokens.append)
+    out = runner.run(
+        "查一下订单 ORD_SMOKE_PP",
+        model_variant="base",
+        on_trace_event=streamed_events.append,
+    )
+    assert out["terminated_reason"] == "COMPLETED"
+    assert len(streamed_events) == len(out["trace_events"]) == 3
+    assert [e["node"] for e in streamed_events] == ["agent_node", "tool_node", "agent_node"]
+    assert "".join(streamed_tokens) == "已查询订单详情，可为您继续办理。"
     sb.close()
