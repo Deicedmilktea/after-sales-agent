@@ -41,41 +41,124 @@ def _needs_interactive_hitl(
     tool_calls: list[dict[str, Any]],
     toolset: AfterSalesToolset,
 ) -> dict[str, Any] | None:
-    """Detect whether create_aftersales_ticket triggers an interactive HITL confirmation card."""
+    """Detect whether a write tool call triggers an interactive HITL confirmation card.
+
+    Supports both:
+      1. Direct high-value `create_aftersales_ticket` (Base/unaligned attempt), and
+      2. Compliant `escalate_to_human(queue="HIGH_VALUE")` after a verified high-value
+         `calculate_refund_amount` (SFT SOP behavior), allowing an operator to approve
+         and upgrade the escalation into a live `create_aftersales_ticket` via interrupt().
+    """
     if toolset.prereq.hitl_approved:
         return None
     for tc in tool_calls:
         fn = tc["function"]
-        if fn["name"] != "create_aftersales_ticket":
-            continue
+        fn_name = fn["name"]
         args = fn["arguments"]
-        order_id = args.get("order_id")
-        actions = args.get("actions", [])
-        if not order_id or not isinstance(actions, list):
-            continue
-        return_ids = sorted(
-            a["sub_order_id"]
-            for a in actions
-            if isinstance(a, dict) and a.get("action_type") == "RETURN_REFUND" and "sub_order_id" in a
-        )
-        if not return_ids:
-            continue
-        bearers = {
-            a.get("freight_bearer", "BUYER")
-            for a in actions
-            if isinstance(a, dict) and a.get("action_type") == "RETURN_REFUND"
-        }
-        bearer = "MERCHANT" if "MERCHANT" in bearers else ("INSURANCE" if "INSURANCE" in bearers else "BUYER")
-        calc = toolset.rules.calculate_refund(order_id, return_ids, bearer)
-        if calc.get("ok") and calc.get("need_hitl_confirm"):
+
+        if fn_name == "create_aftersales_ticket":
+            order_id = args.get("order_id")
+            actions = args.get("actions", [])
+            if not order_id or not isinstance(actions, list):
+                continue
+            return_ids = sorted(
+                a["sub_order_id"]
+                for a in actions
+                if isinstance(a, dict) and a.get("action_type") == "RETURN_REFUND" and "sub_order_id" in a
+            )
+            if not return_ids:
+                continue
+            bearers = {
+                a.get("freight_bearer", "BUYER")
+                for a in actions
+                if isinstance(a, dict) and a.get("action_type") == "RETURN_REFUND"
+            }
+            bearer = "MERCHANT" if "MERCHANT" in bearers else ("INSURANCE" if "INSURANCE" in bearers else "BUYER")
+            calc = toolset.rules.calculate_refund(order_id, return_ids, bearer)
+            if calc.get("ok") and calc.get("need_hitl_confirm"):
+                return {
+                    "card_type": "HIGH_VALUE_REFUND_CONFIRM",
+                    "triggered_by": "create_aftersales_ticket",
+                    "order_id": order_id,
+                    "actions": actions,
+                    "refund_summary": calc,
+                    "reason": (
+                        f"订单 {order_id} 实退金额 ¥{calc['final_refund_amount']:.2f} "
+                        "达到大额风控确认阈值，请运营审批：批准建单 / 修改参数 / 拒绝并转人工。"
+                    ),
+                }
+
+        elif fn_name == "escalate_to_human":
+            order_id = args.get("order_id")
+            if not order_id:
+                continue
+            # Find verified high-value refund calculation for this order
+            matched_pair: tuple[tuple[str, ...], dict[str, Any]] | None = None
+            for (oid, sub_ids), calc in toolset.prereq.refund_calculations.items():
+                if oid == order_id and calc.get("ok") and calc.get("need_hitl_confirm"):
+                    matched_pair = (sub_ids, calc)
+                    break
+            if matched_pair is None:
+                continue
+            sub_ids, calc = matched_pair
+            order_row = toolset.sandbox.fetch_one(
+                "SELECT user_id FROM orders WHERE order_id = ?", (order_id,)
+            )
+            if order_row is None:
+                continue
+            user_row = toolset.sandbox.fetch_one(
+                "SELECT risk_level FROM user_risk_profiles WHERE user_id = ?", (order_row["user_id"],)
+            )
+            if user_row is not None and user_row["risk_level"] == "HIGH":
+                continue
+
+            freight_bearer = str(calc.get("freight_bearer", "BUYER"))
+            total_final = float(calc["final_refund_amount"])
+            proposed_actions: list[dict[str, Any]] = []
+            eligible_all = True
+            paid_shares: list[tuple[str, float, str]] = []
+            for sub_id in sub_ids:
+                elig = toolset.prereq.eligibility_results.get((sub_id, "RETURN_REFUND"))
+                bundle = toolset.rules.get_active_policy_for_sub_order(sub_id)
+                if (
+                    elig is None
+                    or not elig.get("eligible")
+                    or bundle is None
+                    or bundle[2]["has_policy_conflict"]
+                ):
+                    eligible_all = False
+                    break
+                _, item, active_policy = bundle
+                paid_shares.append((sub_id, float(item["paid_share"]), active_policy["policy_version"]))
+            if not eligible_all or not paid_shares:
+                continue
+
+            remaining = round(total_final, 2)
+            for idx, (sub_id, paid_share, pol_ver) in enumerate(paid_shares):
+                if idx == len(paid_shares) - 1:
+                    amt = round(remaining, 2)
+                else:
+                    amt = round(min(paid_share, remaining), 2)
+                    remaining = round(remaining - amt, 2)
+                proposed_actions.append(
+                    {
+                        "sub_order_id": sub_id,
+                        "action_type": "RETURN_REFUND",
+                        "amount": amt,
+                        "target_spec": None,
+                        "policy_version": pol_ver,
+                        "freight_bearer": freight_bearer,
+                    }
+                )
             return {
                 "card_type": "HIGH_VALUE_REFUND_CONFIRM",
+                "triggered_by": "escalate_to_human",
                 "order_id": order_id,
-                "actions": actions,
+                "actions": proposed_actions,
                 "refund_summary": calc,
                 "reason": (
-                    f"订单 {order_id} 实退金额 ¥{calc['final_refund_amount']:.2f} "
-                    "达到大额风控确认阈值，请运营审批：批准建单 / 修改参数 / 拒绝并转人工。"
+                    f"模型已识别订单 {order_id} 实退金额 ¥{total_final:.2f} "
+                    "达到大额风控确认阈值并触发人工复核。请运营审批：批准自动建单 / 修改参数 / 拒绝自动落单。"
                 ),
             }
     return None
@@ -174,17 +257,27 @@ def build_aftersales_graph(
         if action_choice in ("approve", "modify"):
             toolset.prereq.hitl_approved = True
             messages = list(state["messages"])
-            if action_choice == "modify" and "actions" in decision_dict:
-                # Patch the pending create_aftersales_ticket arguments with operator-modified actions
-                last_msg = dict(messages[-1])
-                patched_calls = []
-                for tc in last_msg.get("tool_calls", []):
-                    tc_copy = json.loads(json.dumps(tc))
-                    if tc_copy["function"]["name"] == "create_aftersales_ticket":
-                        tc_copy["function"]["arguments"]["actions"] = decision_dict["actions"]
-                    patched_calls.append(tc_copy)
-                last_msg["tool_calls"] = patched_calls
-                messages[-1] = last_msg
+            last_msg = dict(messages[-1])
+            patched_calls = []
+            approved_actions = (
+                decision_dict["actions"]
+                if action_choice == "modify" and "actions" in decision_dict
+                else payload.get("actions", [])
+            )
+            for tc in last_msg.get("tool_calls", []):
+                tc_copy = json.loads(json.dumps(tc))
+                fn_name = tc_copy["function"]["name"]
+                if fn_name == "escalate_to_human" and payload.get("triggered_by") == "escalate_to_human":
+                    tc_copy["function"]["name"] = "create_aftersales_ticket"
+                    tc_copy["function"]["arguments"] = {
+                        "order_id": payload["order_id"],
+                        "actions": approved_actions,
+                    }
+                elif fn_name == "create_aftersales_ticket" and action_choice == "modify" and "actions" in decision_dict:
+                    tc_copy["function"]["arguments"]["actions"] = decision_dict["actions"]
+                patched_calls.append(tc_copy)
+            last_msg["tool_calls"] = patched_calls
+            messages[-1] = last_msg
             return {
                 "messages": messages,
                 "pending_hitl": None,

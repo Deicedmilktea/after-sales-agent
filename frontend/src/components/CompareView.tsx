@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Play, Sparkles } from "lucide-react";
 import { consumeSSE, type PresetItem, type RunResult, type TraceEvent } from "@/lib/api";
 import { TracePanel } from "./TracePanel";
@@ -35,6 +35,17 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
   const [leftResult, setLeftResult] = useState<RunResult | null>(null);
   const [rightResult, setRightResult] = useState<RunResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedPreset && !query && nonHitlPresets.length > 0) {
+      const first = nonHitlPresets[0];
+      setSelectedPreset(first);
+      setQuery(first.user_query);
+      setSandboxSource(first.sandbox_source);
+      setCaseId(first.case_id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presets]);
 
   const selectPreset = (p: PresetItem) => {
     setSelectedPreset(p);
@@ -154,6 +165,8 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
           <div className="flex items-center gap-2 text-xs">
             <span className="text-slate-500">右侧对比权重：</span>
             <select
+              id="pk-right-variant"
+              name="right_variant"
               value={rightVariant}
               onChange={(e) => setRightVariant(e.target.value as "sft" | "aligned")}
               className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white"
@@ -166,6 +179,8 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
 
         <div className="flex flex-col sm:flex-row gap-3">
           <textarea
+            id="pk-user-query"
+            name="user_query"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);

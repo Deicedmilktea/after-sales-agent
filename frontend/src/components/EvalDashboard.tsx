@@ -50,20 +50,21 @@ export function EvalDashboard() {
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const loadData = async () => {
+  const loadSummary = async () => {
+    const sRes = await fetch(`/api/eval/summary?split=${split}`);
+    const sJson = await sRes.json();
+    setVariants(sJson.variants || {});
+  };
+
+  const loadCases = async () => {
     setLoading(true);
     try {
-      const [sRes, cRes] = await Promise.all([
-        fetch(`/api/eval/summary?split=${split}`),
-        fetch(
-          `/api/eval/cases?split=${split}&filter_mode=${filterMode}${
-            bucketFilter ? `&bucket=${bucketFilter}` : ""
-          }&limit=60`
-        ),
-      ]);
-      const sJson = await sRes.json();
+      const cRes = await fetch(
+        `/api/eval/cases?split=${split}&filter_mode=${filterMode}${
+          bucketFilter ? `&bucket=${bucketFilter}` : ""
+        }&limit=60`
+      );
       const cJson = await cRes.json();
-      setVariants(sJson.variants || {});
       setCases(cJson.items || []);
       setTotalCases(cJson.total || 0);
     } finally {
@@ -71,8 +72,22 @@ export function EvalDashboard() {
     }
   };
 
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      await Promise.all([loadSummary(), loadCases()]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    loadData();
+    loadSummary();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [split]);
+
+  useEffect(() => {
+    loadCases();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [split, filterMode, bucketFilter]);
 
@@ -100,6 +115,8 @@ export function EvalDashboard() {
         </div>
         <div className="flex items-center gap-2 text-xs">
           <select
+            id="eval-split-select"
+            name="eval_split"
             value={split}
             onChange={(e) => setSplit(e.target.value as "test" | "val")}
             className="rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white"
@@ -226,6 +243,8 @@ export function EvalDashboard() {
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <select
+              id="eval-bucket-filter"
+              name="bucket_filter"
               value={bucketFilter}
               onChange={(e) => setBucketFilter(e.target.value)}
               className="rounded border border-slate-300 px-2 py-1 bg-white"
@@ -236,6 +255,8 @@ export function EvalDashboard() {
               <option value="exception">异常边界桶</option>
             </select>
             <select
+              id="eval-filter-mode"
+              name="filter_mode"
               value={filterMode}
               onChange={(e) =>
                 setFilterMode(e.target.value as "all" | "sft_improved" | "sft_failed" | "pol_v3")

@@ -50,6 +50,7 @@ export default function WorkbenchPage() {
             {health && (
               <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-emerald-800 font-mono">
                 temp={health.budgets.temperature} · max_steps={health.budgets.max_steps}
+                {health.peak_vram_mb > 0 ? ` · VRAM ${(health.peak_vram_mb / 1024).toFixed(2)} GiB` : ""}
               </span>
             )}
           </div>

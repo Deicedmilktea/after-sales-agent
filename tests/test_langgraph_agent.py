@@ -270,3 +270,98 @@ def test_langgraph_streaming_callbacks_emit_incrementally() -> None:
     assert [e["node"] for e in streamed_events] == ["agent_node", "tool_node", "agent_node"]
     assert "".join(streamed_tokens) == "已查询订单详情，可为您继续办理。"
     sb.close()
+
+
+def test_langgraph_hitl_intercepts_high_value_escalation_and_upgrades_on_approve() -> None:
+    """SFT SOP emits escalate_to_human(HIGH_VALUE) on >=500 refunds; interactive HITL must pause & upgrade on approve."""
+    sb = build_smoke_sandbox()
+    sb.conn.execute(
+        """
+        INSERT INTO orders VALUES (
+            'ORD_HITL_ESC', 'USR_SMOKE_01', 'APP_SELF', '2026-06-10 10:00:00', 628.0,
+            '{"type":"NONE"}', 1, 10.0, '2026-06-13'
+        )
+        """
+    )
+    sb.conn.execute(
+        """
+        INSERT INTO order_items VALUES (
+            'SUB_HITL_ESC_1', 'ORD_HITL_ESC', 'SKU_JACKET_01', '极地冲锋衣', '黑色-L',
+            'OUTDOOR', 1, 628.0, 628.0, 1, 'DELIVERED'
+        )
+        """
+    )
+    sb.conn.execute("INSERT INTO logistics VALUES ('ORD_HITL_ESC', 'SIGNED', '2026-06-11', NULL)")
+    sb.conn.commit()
+    sb.save_baseline_snapshot()
+
+    cfg = load_eval_config()
+    turns = [
+        GenerationResult("", _tc("get_order_detail", {"order_id": "ORD_HITL_ESC"})),
+        GenerationResult("", _tc("get_logistics_status", {"order_id": "ORD_HITL_ESC"})),
+        GenerationResult(
+            "",
+            _tc("get_policy_rules", {"channel": "APP_SELF", "category": "OUTDOOR", "reference_date": "2026-06-10"}),
+        ),
+        GenerationResult(
+            "",
+            _tc(
+                "verify_aftersales_eligibility",
+                {
+                    "sub_order_id": "SUB_HITL_ESC_1",
+                    "request_type": "RETURN_REFUND",
+                    "reason_type": "NO_REASON",
+                    "policy_version": "POL-v2.0",
+                    "evidence_status": "NOT_REQUIRED",
+                    "days_since_signed": 2,
+                    "unopened": True,
+                },
+            ),
+        ),
+        GenerationResult(
+            "",
+            _tc(
+                "calculate_refund_amount",
+                {"order_id": "ORD_HITL_ESC", "refund_sub_order_ids": ["SUB_HITL_ESC_1"], "freight_bearer": "INSURANCE"},
+            ),
+        ),
+        GenerationResult(
+            "",
+            _tc(
+                "escalate_to_human",
+                {
+                    "order_id": "ORD_HITL_ESC",
+                    "sub_order_ids": ["SUB_HITL_ESC_1"],
+                    "escalation_reason": "实退 628 元达到大额阈值",
+                    "conflict_evidence": "final_refund_amount=628.0, need_hitl_confirm=true",
+                },
+            ),
+        ),
+        GenerationResult("运营已批准建单，已为您生成退货退款工单，实退 628.00 元。"),
+    ]
+
+    # Interactive mode: suspends on escalate_to_human(HIGH_VALUE) and upgrades to create_aftersales_ticket on approve
+    ts1 = AfterSalesToolset(sb)
+    runner1 = AfterSalesAgentRunner(ScriptedMockAdapter(turns), ts1, cfg)
+    paused = runner1.run("ORD_HITL_ESC 七天无理由退货", interactive_hitl=True, session_id="hitl_esc_ok")
+    assert paused["interrupted"] is True
+    assert paused["hitl_payload"]["triggered_by"] == "escalate_to_human"
+    assert paused["hitl_payload"]["refund_summary"]["final_refund_amount"] == 628.0
+    assert len(sb.get_writable_state()["aftersales_tickets"]) == 0
+    assert len(sb.get_writable_state()["human_escalations"]) == 0
+
+    resumed = runner1.resume_hitl("hitl_esc_ok", {"decision": "approve"})
+    assert resumed["terminated_reason"] == "COMPLETED"
+    assert len(resumed["db_state"]["aftersales_tickets"]) == 1
+    assert len(resumed["db_state"]["human_escalations"]) == 0
+    assert resumed["db_state"]["aftersales_tickets"][0]["total_refund_or_diff"] == 628.0
+
+    # Offline batch mode (interactive_hitl=False): must NOT interrupt; writes human_escalation normally
+    sb.reset()
+    ts2 = AfterSalesToolset(sb)
+    runner2 = AfterSalesAgentRunner(ScriptedMockAdapter(turns), ts2, cfg)
+    batch_out = runner2.run("ORD_HITL_ESC 七天无理由退货", interactive_hitl=False, session_id="batch_esc")
+    assert batch_out["interrupted"] is False
+    assert len(batch_out["db_state"]["human_escalations"]) == 1
+    assert len(batch_out["db_state"]["aftersales_tickets"]) == 0
+    sb.close()

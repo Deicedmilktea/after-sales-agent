@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CheckCircle2, Play, ShieldCheck, XCircle } from "lucide-react";
 import { consumeSSE, type PresetItem, type RunResult, type TraceEvent } from "@/lib/api";
 import { TracePanel } from "./TracePanel";
@@ -27,6 +27,20 @@ export function HitlView({ presets, availableVariants }: HitlViewProps) {
   const [hitlPayload, setHitlPayload] = useState<Record<string, unknown> | null>(null);
   const [resuming, setResuming] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!query && hitlPreset) {
+      setQuery(hitlPreset.user_query);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presets]);
+
+  useEffect(() => {
+    if (availableVariants.includes("sft") && variant === "base") {
+      setVariant("sft");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availableVariants]);
 
   const handleRun = async () => {
     if (!query.trim()) return;
@@ -116,8 +130,10 @@ export function HitlView({ presets, availableVariants }: HitlViewProps) {
             高危大额退款 HITL 人工确认卡演示（LangGraph 原生 interrupt() 断点挂起与恢复）
           </div>
           <div className="flex items-center gap-3 text-xs">
-            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+            <label htmlFor="hitl-enable-toggle" className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
+                id="hitl-enable-toggle"
+                name="interactive_hitl"
                 type="checkbox"
                 checked={interactiveHitl}
                 onChange={(e) => setInteractiveHitl(e.target.checked)}
@@ -126,6 +142,8 @@ export function HitlView({ presets, availableVariants }: HitlViewProps) {
               开启 HITL 确认卡拦截（≥ ¥500）
             </label>
             <select
+              id="hitl-variant"
+              name="hitl_variant"
               value={variant}
               onChange={(e) => setVariant(e.target.value)}
               className="rounded-lg border border-slate-300 px-2.5 py-1 bg-white"
@@ -141,6 +159,8 @@ export function HitlView({ presets, availableVariants }: HitlViewProps) {
 
         <div className="flex flex-col sm:flex-row gap-3">
           <textarea
+            id="hitl-user-query"
+            name="hitl_user_query"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             rows={2}
