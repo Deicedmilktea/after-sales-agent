@@ -9,9 +9,9 @@
 ## 一、当前状态速览（Status Snapshot）
 
 - **当前所处阶段**：`Sprint 4 收尾｜课程交付包冷启动复跑、实机演示联调与汇报 PPT / 作品集提炼`
-- **已完成里程碑**：`M0`、`Sprint 1`、`Sprint 2`、`Sprint 3（Exp-05 400 题全量公平对照高分通关：90.50% Tool / 85.75% Outcome / 83.00% Both）`、`Sprint 4.1–4.2（FastAPI + Next.js 工作台构建完成）`
+- **已完成里程碑**：`M0`、`Sprint 1`、`Sprint 2`、`Sprint 3（Exp-05 400 题全量公平对照高分通关：90.50% Tool / 85.75% Outcome / 83.00% Both）`、`Sprint 4.1–4.2（FastAPI + Next.js 工作台实机浏览器全链路 E2E 验收通过：真流式 SSE + HITL 挂起审批/拒绝 + 400 题看板 0 报错）`
 - **当前正在推进**：
-  1. `Sprint 4.3`：实机联调 FastAPI + Next.js 工作台（现场左右 PK + HITL 确认卡 + 400 题 Eval 大盘可视化验证）与课程交付包清单核查
+  1. `Sprint 4.3`：课程交付包冷启动复跑验收（一键安装/运行说明、单题复跑对比脚本与交付清单核查）
   2. `Sprint 4.4`：汇报 PPT 逻辑大纲、演示剧本与 PM 实习简历亮点提炼（放 `./private/`）
 - **已确认工程约定**：
   - 基座下载源：**ModelScope**（`Qwen/Qwen3-4B-Instruct-2507`）
@@ -61,8 +61,8 @@
 ---
 
 ### Sprint 4（Day 8–10）｜可视化工作台、提交包复跑与汇报准备（对应 M4–M5）
-- [x] **4.1 FastAPI 推理与评测后端**：已实现 SSE 实时轨迹推流、单卡 PEFT 热切换、`Base vs Fine-tuned` 同题双跑、LangGraph `interrupt()` HITL 恢复审批接口与 400 题 Eval 下钻接口（`tests/test_api_workbench.py` 通过）
-- [x] **4.2 Next.js / React 售后履约工作台**：已实现四大联动视图（同题左右 PK 台、政策版本高亮证据流、HITL 高危确认卡抽屉、400 题 Eval 大盘与 Bad Case Diff），`npm run build` 0 报错通过
+- [x] **4.1 FastAPI 推理与评测后端**：已实现无缓冲真流式 SSE（节点级工具卡片 + Token 级打字机答复）、单卡 PEFT 热切换、`Base vs Fine-tuned` 同题双跑、LangGraph `interrupt()` HITL 挂起/批准升级建单/拒绝零写库接口与 400 题 Eval 下钻接口（`pytest` `28/28` 通过）
+- [x] **4.2 Next.js / React 售后履约工作台**：已实现四大联动视图（同题左右 PK 台、政策版本高亮证据流、HITL 高危确认卡抽屉、400 题 Eval 大盘与 Bad Case Diff）及单端口无缓冲流式代理（适配远程端口转发），实机 Chrome DevTools 全 3 Tab E2E 验收通过（0 Console 报错、0 告警）
 - [ ] **4.3 课程交付包冷启动复跑验收**：校验一键安装/运行说明、数据划分与训练材料、400 题评测包、LoRA 权重与单题复跑对比脚本
 - [ ] **4.4 汇报演示准备与作品集提炼**：整理汇报 PPT 逻辑大纲、关键截图/录屏兜底脚本，以及面向产品/工程评审的核心数据叙事（放 `./private/` 隔离个人材料）
 
@@ -81,5 +81,5 @@
 
 ## 四、跨会话接续说明（Session Handoff Notes）
 
-- **最新交接点**：核心研发、QLoRA 训练、400 题 `Base vs SFT` 全量公平对照（`Exp-05` 全线大捷）及 FastAPI + Next.js 工作台均已完工，仅剩 Sprint 4.3–4.4（工作台端到端联调演示 + 课程交付包复跑验收 + 汇报 PPT 与简历提炼）。
+- **最新交接点**：核心研发、QLoRA 训练、400 题 `Base vs SFT` 全量公平对照（`Exp-05` 全线大捷）及 FastAPI + Next.js 实时流式工作台全 3 Tab Chrome E2E 实测均已 100% 闭环，仅剩 Sprint 4.3–4.4（课程交付包复跑验收 + 汇报 PPT 剧本与简历亮点提炼，以及决定是否可选补一轮 DPO）。
 - **下次恢复会话必读顺序**：先读本文件（`./docs/04-progress-and-sprint-plan.md`）确认勾选状态与最新交接点，再按需查阅 `./docs/02-system-blueprint-and-eval-spec.md` 与 `./docs/03-experiment-and-iteration-log.md`。
