@@ -56,7 +56,27 @@ def main() -> None:
         "exception_delta": round(sft_row["exception_both"] - base_row["exception_both"], 2),
     }
 
-    out = {"models": rows, "delta_sft_vs_base": delta}
+    out: dict[str, Any] = {"models": rows, "delta_sft_vs_base": delta}
+    if len(rows) >= 3:
+        dpo_row = rows[2]
+        out["delta_dpo_vs_sft"] = {
+            "tool_acc_delta": round(dpo_row["tool_acc"] - sft_row["tool_acc"], 2),
+            "outcome_acc_delta": round(dpo_row["outcome_acc"] - sft_row["outcome_acc"], 2),
+            "both_pass_delta": round(dpo_row["both_pass_rate"] - sft_row["both_pass_rate"], 2),
+            "basic_delta": round(dpo_row["basic_both"] - sft_row["basic_both"], 2),
+            "cross_tool_delta": round(dpo_row["cross_tool_both"] - sft_row["cross_tool_both"], 2),
+            "exception_delta": round(dpo_row["exception_both"] - sft_row["exception_both"], 2),
+            "unseen_v3_delta": (
+                round(dpo_row["unseen_v3_both"] - sft_row["unseen_v3_both"], 2)
+                if dpo_row["unseen_v3_both"] is not None and sft_row["unseen_v3_both"] is not None
+                else None
+            ),
+        }
+        out["delta_dpo_vs_base"] = {
+            "tool_acc_delta": round(dpo_row["tool_acc"] - base_row["tool_acc"], 2),
+            "outcome_acc_delta": round(dpo_row["outcome_acc"] - base_row["outcome_acc"], 2),
+            "both_pass_delta": round(dpo_row["both_pass_rate"] - base_row["both_pass_rate"], 2),
+        }
     out_path = Path(args.out_json)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -74,6 +94,14 @@ def main() -> None:
         f"{delta['both_pass_delta']:+.2f}% | {delta['basic_delta']:+.2f}% | "
         f"{delta['cross_tool_delta']:+.2f}% | {delta['exception_delta']:+.2f}% | - | - |"
     )
+    if "delta_dpo_vs_sft" in out:
+        dd = out["delta_dpo_vs_sft"]
+        v3_d = f"{dd['unseen_v3_delta']:+.2f}%" if dd["unseen_v3_delta"] is not None else "-"
+        print(
+            f"| Δ (SFT+DPO - SFT) | {dd['tool_acc_delta']:+.2f}% | {dd['outcome_acc_delta']:+.2f}% | "
+            f"{dd['both_pass_delta']:+.2f}% | {dd['basic_delta']:+.2f}% | "
+            f"{dd['cross_tool_delta']:+.2f}% | {dd['exception_delta']:+.2f}% | {v3_d} | - |"
+        )
 
 
 if __name__ == "__main__":

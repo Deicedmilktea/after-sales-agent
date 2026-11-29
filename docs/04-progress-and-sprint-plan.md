@@ -9,7 +9,7 @@
 ## 一、当前状态速览（Status Snapshot）
 
 - **当前所处阶段**：`Sprint 4 收尾｜课程交付包冷启动复跑、实机演示联调与汇报 PPT / 作品集提炼`
-- **已完成里程碑**：`M0`、`Sprint 1`、`Sprint 2`、`Sprint 3（Exp-05 400 题全量公平对照高分通关：90.50% Tool / 85.75% Outcome / 83.00% Both）`、`Sprint 4.1–4.2（FastAPI + Next.js 工作台实机浏览器全链路 E2E 验收通过：真流式 SSE + HITL 挂起审批/拒绝 + 400 题看板 0 报错）`
+- **已完成里程碑**：`M0`、`Sprint 1`、`Sprint 2`、`Sprint 3（Exp-05 SFT 400 题通关 + Exp-06 零泄漏 Step-DPO 进阶大捷：93.75% Tool / 88.50% Outcome / 87.50% Both，异常边界桶 90.83%，未见 POL-v3.x 78.18%）`、`Sprint 4.1–4.2（FastAPI + Next.js 三阶段对比工作台与实机 Chrome E2E 验收通过）`
 - **当前正在推进**：
   1. `Sprint 4.3`：课程交付包冷启动复跑验收（一键安装/运行说明、单题复跑对比脚本与交付清单核查）
   2. `Sprint 4.4`：汇报 PPT 逻辑大纲、演示剧本与 PM 实习简历亮点提炼（放 `./private/`）
@@ -56,7 +56,7 @@
 ### Sprint 3（Day 6–7）｜400 题公平对照评测、Bad Case 归因与进阶对齐（对应 M3）
 - [x] **3.1 `tau-bench` 风格客观自动判分器**：已实现 Tool Accuracy（4 项硬条件）与 Outcome Accuracy（逐件结论 + 政策版本一票否决 + 0.00 金额精度 + DB Diff）及可断点续跑评测脚本（`scorer.py`、`run_eval_split.py`、`compare_eval_reports.py`）
 - [x] **3.2 400 题全量公平对照评测（Exp-05）**：已完成 `Base` vs `SFT` 400 题同配置对照（共 800 次实跑），Tool Acc `18.75% → 90.50% (+71.75%)`，Outcome Acc `23.25% → 85.75% (+62.50%)`，Both Pass `18.50% → 83.00% (+64.50%)`，未见 `POL-v3.x` 政策保真度 `98.3%`，已回写 `Exp-05` 深度归因
-- [x] **3.3 进阶对齐决策（可选 Exp-06）**：异常边界桶已达 `87.5% Tool / 92.5% Outcome / 84.17% Both`，按 ADR-06 门控无需强制补训 DPO（保留为时间富余时的可选加分项）
+- [x] **3.3 进阶对齐与三组对照（Exp-06 零泄漏 Step-DPO + RPO）**：独立合成零泄漏 `dpo_mine` 池（`120` 题，0 `POL-v3.x`、0 实体重叠），On-Policy 挖掘 `35` 条因果分叉 Step-DPO 偏好对，单卡峰值 `5.27 GiB` 训完 `./adapters/qwen3-4b-dpo`；400 题留出集三段演进达到 **`Base 18.50% → SFT 83.00% → SFT+Step-DPO 87.50% Both`**（Tool `93.75%` / Outcome `88.50%` / 异常桶 `90.83%` / 未见 `POL-v3.x` `78.18%`），已回写 `Exp-06`
 
 ---
 
@@ -75,11 +75,11 @@
 | **Gate-1（Exp-01）** | 11 工具单测与 3 条标准链路 | 正常+异常全绿；8 步轨迹 Token 稳定在 `2,000–3,000` 内 | ✅ 已通过（`23/23`） |
 | **Gate-2（Exp-02）** | `Qwen3-4B-Instruct-2507` 20 题摸底 | 峰值显存 `< 9.5 GiB`；单题耗时可控；工具格式无接入 Bug 且存在真实提升空间 | ✅ 已通过（`3.51 GiB` / Base `30%`） |
 | **Gate-3（防泄漏）** | 700 题切分与 Oracle 一致性 | `train/val/test` 零实例重叠；`POL-v3.x` 仅在 `test`；Oracle 100% 通过自身判分器 | ✅ 已通过（`700/700`） |
-| **Gate-4（Exp-05）** | 400 题公平对照 | Tool Acc 与 Outcome Acc 均 ≥ 80%（冲刺 ≥ 85%）；严格仅切权重 | ✅ 已通过（`90.50%` / `85.75%`） |
+| **Gate-4（Exp-05 / 06）** | 400 题三组公平对照 | Tool Acc 与 Outcome Acc 均 ≥ 80%（冲刺 ≥ 85%）；严格仅切权重 | ✅ 已超额通过（SFT `90.50%/85.75%` → **Step-DPO `93.75%/88.50%`**） |
 
 ---
 
 ## 四、跨会话接续说明（Session Handoff Notes）
 
-- **最新交接点**：核心研发、QLoRA 训练、400 题 `Base vs SFT` 全量公平对照（`Exp-05` 全线大捷）及 FastAPI + Next.js 实时流式工作台全 3 Tab Chrome E2E 实测均已 100% 闭环，仅剩 Sprint 4.3–4.4（课程交付包复跑验收 + 汇报 PPT 剧本与简历亮点提炼，以及决定是否可选补一轮 DPO）。
+- **最新交接点**：核心研发、QLoRA SFT、**Exp-06 零泄漏 Step-DPO + RPO 对齐**、400 题 `Base vs SFT vs SFT+Step-DPO` 三组全量公平对照（`93.75% Tool / 88.50% Outcome / 87.50% Both`）及三阶段对比工作台均已 100% 闭环，仅剩 Sprint 4.3–4.4（课程交付包冷启动复跑验收 + 汇报 PPT 剧本与简历亮点提炼）。
 - **下次恢复会话必读顺序**：先读本文件（`./docs/04-progress-and-sprint-plan.md`）确认勾选状态与最新交接点，再按需查阅 `./docs/02-system-blueprint-and-eval-spec.md` 与 `./docs/03-experiment-and-iteration-log.md`。

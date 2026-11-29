@@ -23,9 +23,16 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
 
   const hasSft = availableVariants.includes("sft");
   const hasAligned = availableVariants.includes("aligned");
+  const [leftVariant, setLeftVariant] = useState<"base" | "sft">("base");
   const [rightVariant, setRightVariant] = useState<"sft" | "aligned">(
     hasAligned ? "aligned" : "sft"
   );
+
+  useEffect(() => {
+    if (hasAligned) {
+      setRightVariant("aligned");
+    }
+  }, [hasAligned]);
 
   const [runningSide, setRunningSide] = useState<"left" | "right" | null>(null);
   const [leftEvents, setLeftEvents] = useState<TraceEvent[]>([]);
@@ -75,7 +82,7 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
         "/api/compare/stream",
         {
           user_query: query,
-          left_variant: "base",
+          left_variant: leftVariant,
           right_variant: rightVariant,
           sandbox_source: sandboxSource,
           case_id: caseId,
@@ -162,8 +169,19 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
             <Sparkles className="w-4 h-4 text-indigo-600" />
             同题双跑输入（严格锁定 System Prompt、11 工具、temp=0.0、沙箱快照，仅单卡热切换 PEFT Adapter）
           </div>
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-500">右侧对比权重：</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-slate-500">左侧：</span>
+            <select
+              id="pk-left-variant"
+              name="left_variant"
+              value={leftVariant}
+              onChange={(e) => setLeftVariant(e.target.value as "base" | "sft")}
+              className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white"
+            >
+              <option value="base">Base 基座</option>
+              {hasSft && <option value="sft">QLoRA SFT</option>}
+            </select>
+            <span className="text-slate-500">vs 右侧：</span>
             <select
               id="pk-right-variant"
               name="right_variant"
@@ -172,7 +190,7 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
               className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white"
             >
               <option value="sft">QLoRA SFT</option>
-              {hasAligned && <option value="aligned">SFT + DPO</option>}
+              {hasAligned && <option value="aligned">SFT + Step-DPO</option>}
             </select>
           </div>
         </div>
@@ -210,8 +228,8 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
       {/* Side-by-Side Comparison Panels */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <TracePanel
-          title="左侧：未微调基座模型"
-          badgeText="Qwen3-4B (Base)"
+          title={leftVariant === "sft" ? "左侧：一阶段微调模型" : "左侧：未微调基座模型"}
+          badgeText={leftVariant === "sft" ? "Qwen3-4B (SFT)" : "Qwen3-4B (Base)"}
           accent="slate"
           running={runningSide === "left"}
           events={leftEvents}
@@ -219,8 +237,8 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
           streamingText={leftStreamingText}
         />
         <TracePanel
-          title="右侧：垂类微调模型"
-          badgeText={rightVariant === "aligned" ? "Qwen3-4B (SFT+DPO)" : "Qwen3-4B (SFT)"}
+          title={rightVariant === "aligned" ? "右侧：二阶段对齐模型" : "右侧：垂类微调模型"}
+          badgeText={rightVariant === "aligned" ? "Qwen3-4B (SFT+Step-DPO)" : "Qwen3-4B (SFT)"}
           accent="emerald"
           running={runningSide === "right"}
           events={rightEvents}

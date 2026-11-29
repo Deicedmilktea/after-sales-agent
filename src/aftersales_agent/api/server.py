@@ -344,13 +344,16 @@ def create_app() -> FastAPI:
     async def eval_cases(
         split: Literal["test", "val"] = "test",
         bucket: str | None = Query(default=None),
-        filter_mode: Literal["all", "sft_improved", "sft_failed", "pol_v3"] = "all",
+        filter_mode: Literal[
+            "all", "sft_improved", "dpo_improved", "sft_failed", "aligned_failed", "pol_v3"
+        ] = "all",
         limit: int = Query(default=50, ge=1, le=400),
         offset: int = Query(default=0, ge=0),
     ) -> dict[str, Any]:
         eval_root = Path("outputs/eval")
         base_rep_p = eval_root / f"{split}_base" / "report.json"
         sft_rep_p = eval_root / f"{split}_sft" / "report.json"
+        aligned_rep_p = eval_root / f"{split}_aligned" / "report.json"
         cases_p = Path(f"data/{split}_cases.jsonl")
         if not cases_p.exists():
             return {"total": 0, "items": []}
@@ -374,12 +377,21 @@ def create_app() -> FastAPI:
             if sft_rep_p.exists()
             else {}
         )
+        aligned_map = (
+            {
+                r["case_id"]: r
+                for r in json.loads(aligned_rep_p.read_text(encoding="utf-8")).get("per_case", [])
+            }
+            if aligned_rep_p.exists()
+            else {}
+        )
 
         merged: list[dict[str, Any]] = []
         for c in cases_list:
             cid = c["case_id"]
             b_res = base_map.get(cid)
             s_res = sft_map.get(cid)
+            a_res = aligned_map.get(cid)
             is_v3 = any(v.startswith("POL-v3") for v in c.get("expected_policy_versions", []))
             if bucket and c["bucket"] != bucket:
                 continue
@@ -389,7 +401,13 @@ def create_app() -> FastAPI:
                 b_res and s_res and (not b_res["both_pass"]) and s_res["both_pass"]
             ):
                 continue
+            if filter_mode == "dpo_improved" and not (
+                s_res and a_res and (not s_res["both_pass"]) and a_res["both_pass"]
+            ):
+                continue
             if filter_mode == "sft_failed" and not (s_res and not s_res["both_pass"]):
+                continue
+            if filter_mode == "aligned_failed" and not (a_res and not a_res["both_pass"]):
                 continue
             merged.append(
                 {
@@ -401,6 +419,7 @@ def create_app() -> FastAPI:
                     "is_unseen_pol_v3": is_v3,
                     "base": b_res,
                     "sft": s_res,
+                    "aligned": a_res,
                 }
             )
 
