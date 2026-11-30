@@ -17,6 +17,7 @@
 | [02-system-blueprint-and-eval-spec.md](./02-system-blueprint-and-eval-spec.md) | **系统工程蓝图与评测规范**：LangGraph 状态机与熔断图、11 个自编工具完整 Schema 与错误码、SQLite 可重置沙箱表结构、700 题防泄漏数据集划分、`tau-bench` 风格自动判分器规范与 6 周里程碑排期 | M1–M3 研发与评测 |
 | [03-experiment-and-iteration-log.md](./03-experiment-and-iteration-log.md) | **实验记录与迭代留痕日志**：记录每次环境基线核查、工具单测、20 题基座摸底门控、失败轨迹转训练样本案例、QLoRA 训练、400 题对照评测与 Bad Case 归因复盘 | M1–M5 全周期实验 |
 | [04-progress-and-sprint-plan.md](./04-progress-and-sprint-plan.md) | **项目进度计划与跨会话交接看板**：压缩版 4-Sprint 执行清单、实时勾选状态、四大门控（Gate-1 ~ Gate-4）与跨会话恢复指引 | 全周期进度总控 |
+| [05-presentation-outline-and-demo-script.md](./05-presentation-outline-and-demo-script.md) | **课程答辩内容策划全案与实机演示剧本**：面向 HTML 交互演示的 5 幕 15 页内容规划、数据分类与精确分布、原汁原味样本展示、6 轮实验演进与 3 分钟实机 Demo 脚本 | M5 汇报展示 |
 
 ---
 
