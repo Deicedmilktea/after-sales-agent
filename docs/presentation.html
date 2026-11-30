@@ -3,2226 +3,1975 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>电商智能售后履约与工单 Agent — 课程答辩演示</title>
+<title>电商智能售后履约与工单 Agent — 课程汇报</title>
 <style>
   :root {
-    --stage-bg: #0b0f1a;
-    --canvas: #ffffff;
-    --canvas-soft: #f8fafc;
-    --navy: #0c1222;
-    --navy-2: #162038;
-    --ink: #0f172a;
-    --ink-2: #334155;
-    --ink-3: #64748b;
-    --line: #e2e8f0;
-    --line-strong: #cbd5e1;
-    --indigo: #4338ca;
-    --indigo-bright: #6366f1;
-    --indigo-tint: #eef2ff;
-    --emerald: #059669;
-    --emerald-bright: #10b981;
-    --emerald-tint: #ecfdf5;
-    --amber: #d97706;
-    --amber-tint: #fffbeb;
-    --rose: #e11d48;
-    --rose-tint: #fff1f2;
-    --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+    --stage-bg: #141518;
+    --canvas: #f7f6f2;
+    --surface: #ffffff;
+    --terminal: #141518;
+
+    --ink: #141413;
+    --ink-2: #3d3d3a;
+    --ink-3: #706f69;
+    --ink-4: #a3a199;
+
+    --line: #dcdad2;
+    --cobalt: #1a44cc;
+    --cobalt-soft: #ebf0fc;
+    --cobalt-mid: #7393d3;
+    --stone: #cbc9c0;
+
+    --vermilion: #c83a2b;
+    --vermilion-soft: #fbece9;
+
+    --pine: #156d49;
+    --pine-soft: #eaf5ef;
+
+    --amber: #b45309;
+
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --mono: "JetBrains Mono", "SFMono-Regular", "Noto Sans Mono CJK SC", Consolas, monospace;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 
   html, body {
     width: 100%;
     height: 100%;
     overflow: hidden;
     background: var(--stage-bg);
-    font-family: var(--font-sans);
     color: var(--ink);
+    font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
     font-variant-numeric: tabular-nums;
     user-select: none;
   }
 
-  /* ==================== 16:9 STAGE ==================== */
+  /* ==================== 16:9 ZERO-OVERFLOW STAGE ==================== */
   .stage {
     position: fixed;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: var(--stage-bg);
     overflow: hidden;
   }
 
-  .deck-viewport {
-    position: relative;
-    width: 1280px;
-    height: 720px;
+  .deck {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1600px;
+    height: 900px;
     transform-origin: center center;
-    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
-    border-radius: 6px;
-    overflow: hidden;
+    transform: translate(-50%, -50%) scale(1);
     background: var(--canvas);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
   }
 
   .slide {
     position: absolute;
     inset: 0;
-    width: 1280px;
-    height: 720px;
+    width: 1600px;
+    height: 900px;
     background: var(--canvas);
-    padding: 50px 68px 46px;
+    padding: 62px 88px 58px;
     display: none;
     flex-direction: column;
     overflow: hidden;
   }
+
   .slide.active {
     display: flex;
-    animation: fadeSlide 0.22s ease-out;
-  }
-  @keyframes fadeSlide {
-    from { opacity: 0; transform: translateX(10px); }
-    to { opacity: 1; transform: translateX(0); }
   }
 
-  /* Dark Hero Slides (P01 & P14) */
-  .slide.dark {
-    background: radial-gradient(900px 520px at 85% 18%, rgba(99, 102, 241, 0.26), transparent 60%),
-                radial-gradient(640px 420px at 12% 90%, rgba(16, 185, 129, 0.16), transparent 60%),
-                linear-gradient(145deg, #0b1120 0%, #111c36 55%, #0c1222 100%);
-    color: #f8fafc;
-  }
-
-  /* Subtle top/bottom hairline progress inside slide */
-  .slide-progress {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 4px;
-    background: linear-gradient(90deg, var(--indigo-bright), var(--emerald-bright));
-    transition: width 0.28s cubic-bezier(.4, 0, .2, 1);
-    z-index: 20;
-  }
-
-  /* ==================== SLIDE HEADER ==================== */
-  .s-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 30px;
+  /* ==================== MINIMAL HEADER ==================== */
+  .s-header {
+    padding-bottom: 22px;
+    border-bottom: 1.5px solid var(--line);
+    margin-bottom: 36px;
     flex-shrink: 0;
   }
-  .s-eyebrow {
-    font-size: 13px;
+
+  .s-toprow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .s-sec {
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--indigo);
-    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
   }
-  .s-title {
-    font-size: 32px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    line-height: 1.2;
+
+  .s-sec b {
+    font-family: var(--mono);
+    color: var(--cobalt);
+    margin-right: 6px;
   }
-  .s-num {
-    font-family: var(--font-mono);
+
+  .s-idx {
+    font-family: var(--mono);
     font-size: 14px;
     font-weight: 700;
-    color: #94a3b8;
-    letter-spacing: 0.06em;
+    color: var(--ink-4);
   }
+
+  .s-title {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -0.024em;
+    line-height: 1.18;
+    color: var(--ink);
+  }
+
   .s-body {
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    min-height: 0;
+    justify-content: center;
+    gap: 44px;
   }
 
-  /* ==================== CLEAN LAYOUT PRIMITIVES ==================== */
-  .cols { display: grid; gap: 44px; flex: 1; min-height: 0; align-items: center; }
-  .cols-55-45 { grid-template-columns: 1.22fr 1fr; }
-  .cols-60-40 { grid-template-columns: 1.48fr 1fr; }
-  .cols-65-35 { grid-template-columns: 1.82fr 1fr; }
-  .cols-50-50 { grid-template-columns: 1fr 1fr; }
-  .cols-48-52 { grid-template-columns: 0.94fr 1.06fr; }
-  .cols-top { align-items: stretch; }
+  /* ==================== UTILITIES ==================== */
+  .mono { font-family: var(--mono); }
 
-  .mono { font-family: var(--font-mono); }
-  .c-indigo { color: var(--indigo); }
-  .c-emerald { color: var(--emerald); }
-  .c-rose { color: var(--rose); }
+  .hr {
+    width: 100%;
+    height: 1px;
+    background: var(--line);
+    flex-shrink: 0;
+  }
+
+  .vr {
+    width: 1px;
+    align-self: stretch;
+    background: var(--line);
+  }
+
+  .split {
+    display: grid;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .split-top {
+    align-items: start;
+  }
+
+  .split-36-64 { grid-template-columns: 0.56fr 1px 1fr; gap: 52px; }
+  .split-58-42 { grid-template-columns: 1.35fr 1px 1fr; gap: 52px; }
+  .split-50-50 { grid-template-columns: 1fr 1px 1fr; gap: 52px; }
+  .split-62-38 { grid-template-columns: 1.58fr 1px 1fr; gap: 52px; }
+
+  .hero-num {
+    font-family: var(--mono);
+    font-size: 104px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.96;
+  }
+
+  .hero-num-md {
+    font-family: var(--mono);
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -0.032em;
+    line-height: 1.0;
+  }
+
+  .hero-cap {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-top: 12px;
+  }
+
+  /* Clean Bars */
+  .mbar {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .mbar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 18.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .mbar-val {
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  .mbar-track {
+    height: 12px;
+    background: #e4e2da;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .mbar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  /* Borderless Columns */
+  .cols-3 {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr 1px 1fr;
+    gap: 30px;
+  }
+
+  .cols-4 {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr 1px 1fr 1px 1fr;
+    gap: 28px;
+  }
+
+  .col-num {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--cobalt);
+    margin-bottom: 8px;
+  }
+
+  .col-h {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .col-p {
+    font-size: 16.5px;
+    color: var(--ink-3);
+    line-height: 1.48;
+  }
+
+  /* ==================== SLIDE 01: COVER ==================== */
+  .cover-hero {
+    margin: auto 0;
+    padding-left: 36px;
+    border-left: 8px solid var(--cobalt);
+  }
+
+  .cover-h1 {
+    font-size: 72px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    color: var(--ink);
+    margin-bottom: 22px;
+  }
+
+  .cover-sub {
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--ink-3);
+    line-height: 1.45;
+    margin-bottom: 18px;
+  }
+
+  .cover-sub strong {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .cover-course {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .cover-kpis {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr 1px 1fr 1px 1fr;
+    gap: 32px;
+    padding-top: 34px;
+    border-top: 1.5px solid var(--line);
+  }
+
+  .ck-val {
+    font-family: var(--mono);
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .ck-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  /* ==================== SLIDE 02: SOP PIPELINE ==================== */
+  .sop-row {
+    display: grid;
+    grid-template-columns: 205px 38px 1fr 38px 235px;
+    align-items: stretch;
+  }
+
+  .sop-io {
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    padding: 26px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .sop-io.out {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+    color: #ffffff;
+  }
+
+  .arr {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink-4);
+  }
+
+  .sop-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+
+  .sop-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--ink);
+    border-radius: 4px;
+    padding: 24px 18px;
+  }
+
+  .sop-card.red { border-top-color: var(--vermilion); }
+
+  /* ==================== SLIDE 03: PROBLEM CONTRAST ==================== */
+  .contrast-pair {
+    display: grid;
+    grid-template-columns: 1fr 44px 1.05fr;
+    align-items: stretch;
+  }
+
+  .bubble-box {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    padding: 28px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .sql-box {
+    background: var(--terminal);
+    color: #f3f4f6;
+    border-radius: 6px;
+    padding: 28px 28px;
+    font-family: var(--mono);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* ==================== SLIDE 04: CLEAN ARCHITECTURE ==================== */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 168px 30px 218px 34px 1fr 30px 216px;
+    align-items: center;
+  }
+
+  .a-box {
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: 5px;
+    padding: 26px 16px;
+    text-align: center;
+  }
+
+  .a-box.core {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+    color: #ffffff;
+    padding: 36px 18px;
+  }
+
+  .t-panel {
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: 5px;
+    padding: 26px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .t-row {
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 98px 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .t-row.write {
+    background: #fdf6f5;
+    border-color: #ecc6c1;
+  }
+
+  .t-tag {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .t-items {
+    font-size: 17.5px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  /* ==================== SLIDE 06: CLEAN CHAINS ==================== */
+  .chain-row {
+    display: grid;
+    grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr 24px 1fr 24px 1.15fr;
+    align-items: stretch;
+  }
+
+  .c-node {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 22px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .c-node.ok {
+    background: var(--pine-soft);
+    border: 1.5px solid var(--pine);
+  }
+
+  .c-node.esc {
+    background: var(--cobalt-soft);
+    border: 1.5px solid var(--cobalt);
+  }
+
+  /* ==================== SLIDE 08: SINGLE CLEAN FORK TREE ==================== */
+  .fork-diagram {
+    display: grid;
+    grid-template-columns: auto 84px 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .step-pills {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .s-pill {
+    background: var(--terminal);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 12px 16px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .branch-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .b-card {
+    padding: 16px 22px;
+    border-radius: 0 4px 4px 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .b-card.neg {
+    background: var(--vermilion-soft);
+    border-left: 4px solid var(--vermilion);
+  }
+
+  .b-card.pos {
+    background: var(--cobalt-soft);
+    border-left: 4px solid var(--cobalt);
+  }
+
+  /* ==================== BACKUP TABLE ==================== */
+  .clean-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16.5px;
+  }
+
+  .clean-tbl th {
+    text-align: left;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-3);
+    padding: 14px 16px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .clean-tbl td {
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  .clean-tbl tr.hi td {
+    background: var(--cobalt-soft);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* Semantic Color Utilities (placed after component defaults) */
+  .c-blue { color: var(--cobalt); }
+  .c-red { color: var(--vermilion); }
+  .c-green { color: var(--pine); }
   .c-amber { color: var(--amber); }
   .c-muted { color: var(--ink-3); }
 
-  /* Clean takeaway list (NO boxes!) */
-  .points {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-  .pt {
-    padding-left: 18px;
-    border-left: 3px solid var(--line-strong);
-  }
-  .pt.indigo { border-left-color: var(--indigo-bright); }
-  .pt.emerald { border-left-color: var(--emerald-bright); }
-  .pt.rose { border-left-color: var(--rose); }
-  .pt.amber { border-left-color: var(--amber); }
-
-  .pt-kicker {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    margin-bottom: 4px;
-  }
-  .pt-title {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--ink);
-    line-height: 1.3;
-    margin-bottom: 5px;
-  }
-  .pt-desc {
-    font-size: 15.5px;
-    color: var(--ink-2);
-    line-height: 1.5;
-  }
-
-  /* Soft Highlight Strip (sparingly used, 1 per slide max) */
-  .callout {
-    background: var(--canvas-soft);
-    border-left: 4px solid var(--indigo);
-    padding: 15px 22px;
-    border-radius: 0 10px 10px 0;
-    font-size: 16px;
-    color: var(--ink-2);
-    line-height: 1.5;
-  }
-  .callout strong { color: var(--ink); }
-
-  /* Big Hero Stat */
-  .big-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .big-num {
-    font-size: 56px;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-  }
-  .big-label {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink-2);
-  }
-  .big-sub {
-    font-size: 13.5px;
-    color: var(--ink-3);
-  }
-
-  /* ==================== SLIDE 1: COVER ==================== */
-  .cover-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 16px 0 8px;
-  }
-  .cover-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: #a5b4fc;
-    text-transform: uppercase;
-  }
-  .cover-tag::before {
-    content: "";
-    width: 28px;
-    height: 2px;
-    background: #6366f1;
-  }
-  .cover-hero {
-    margin: auto 0;
-  }
-  .cover-title {
-    font-size: 58px;
-    font-weight: 900;
-    letter-spacing: -0.025em;
-    line-height: 1.14;
-    color: #ffffff;
-    margin-bottom: 22px;
-  }
-  .cover-sub {
-    font-size: 22px;
-    font-weight: 400;
-    color: #cbd5e1;
-    line-height: 1.5;
-    max-width: 880px;
-  }
-  .cover-sub strong { color: #ffffff; font-weight: 700; }
-  .cover-kpis {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    padding-top: 28px;
-    gap: 28px;
-  }
-  .cover-kpi {
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
-    padding-left: 24px;
-  }
-  .cover-kpi:first-child { border-left: none; padding-left: 0; }
-  .cover-kpi-val {
-    font-size: 46px;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-    margin-bottom: 6px;
-  }
-  .cover-kpi-val.green { color: #34d399; }
-  .cover-kpi-val.blue { color: #818cf8; }
-  .cover-kpi-val.white { color: #ffffff; }
-  .cover-kpi-val.amber { color: #fbbf24; }
-  .cover-kpi-lbl {
-    font-size: 14.5px;
-    color: #94a3b8;
-    font-weight: 500;
-  }
-
-  /* ==================== SLIDE 2: ROADMAP ==================== */
-  .roadmap {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 26px;
-    margin-top: 28px;
-    flex: 1;
-    align-items: stretch;
-  }
-  .road-col {
-    display: flex;
-    flex-direction: column;
-    border-top: 3px solid var(--line-strong);
-    padding-top: 22px;
-    transition: border-color 0.2s;
-  }
-  .road-col.hi { border-top-color: var(--indigo); }
-  .road-col.hi2 { border-top-color: var(--emerald); }
-  .road-num {
-    font-family: var(--font-mono);
-    font-size: 44px;
-    font-weight: 900;
-    color: #e2e8f0;
-    line-height: 1;
-    margin-bottom: 18px;
-  }
-  .road-col.hi .road-num { color: #c7d2fe; }
-  .road-col.hi2 .road-num { color: #a7f3d0; }
-  .road-title {
-    font-size: 22px;
-    font-weight: 800;
-    color: var(--ink);
-    margin-bottom: 12px;
-    line-height: 1.25;
-  }
-  .road-desc {
-    font-size: 15px;
-    color: var(--ink-2);
-    line-height: 1.65;
-  }
-  .road-pages {
-    margin-top: auto;
-    padding-top: 18px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink-3);
-  }
-  .platform-bar {
-    margin-top: 26px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 14.5px;
-    color: var(--ink-3);
-  }
-  .platform-bar strong { color: var(--ink); font-weight: 700; }
-
-  /* ==================== SLIDE 3: SOP + PAIN POINTS ==================== */
-  .sop-strip {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 14px;
-    margin-bottom: 36px;
-  }
-  .sop-node {
-    background: var(--canvas-soft);
-    border-top: 3px solid var(--indigo-bright);
-    padding: 16px 18px;
-    border-radius: 0 0 10px 10px;
-    position: relative;
-  }
-  .sop-node:last-child { border-top-color: var(--rose); background: #fff7f8; }
-  .sop-step {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--indigo);
-    margin-bottom: 5px;
-  }
-  .sop-node:last-child .sop-step { color: var(--rose); }
-  .sop-name { font-size: 17px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
-  .sop-hint { font-size: 13.5px; color: var(--ink-3); line-height: 1.4; }
-
-  .vs-panel {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-    flex: 1;
-    align-items: start;
-  }
-  .vs-col-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding-bottom: 14px;
-    margin-bottom: 22px;
-    border-bottom: 2px solid var(--line);
-  }
-  .vs-col-head.rose { border-bottom-color: var(--rose); }
-  .vs-col-head.indigo { border-bottom-color: var(--indigo); }
-  .vs-col-title { font-size: 21px; font-weight: 800; }
-  .vs-badge { font-family: var(--font-mono); font-size: 22px; font-weight: 900; }
-
-  .clean-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-  .clean-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    font-size: 16.5px;
-    color: var(--ink-2);
-    line-height: 1.5;
-  }
-  .clean-list .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    margin-top: 9px;
-    flex-shrink: 0;
-  }
-  .clean-list strong { color: var(--ink); font-weight: 700; }
-
-  /* ==================== SLIDE 4: TOOLS GROUPED ==================== */
-  .tool-groups {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-  .t-group {
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--line);
-  }
-  .t-group:last-child { border-bottom: none; padding-bottom: 0; }
-  .t-group-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--ink);
-    margin-bottom: 11px;
-  }
-  .t-group-cnt {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--indigo-tint);
-    color: var(--indigo);
-  }
-  .t-group-cnt.emerald { background: var(--emerald-tint); color: var(--emerald); }
-  .t-group-cnt.rose { background: var(--rose-tint); color: var(--rose); }
-  .t-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 10px;
-  }
-  .t-chip {
-    background: var(--canvas-soft);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 14px;
-    color: var(--ink);
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .t-chip code {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--indigo);
-  }
-  .t-chip.write { background: #fff7f8; border-color: #fecdd3; }
-  .t-chip.write code { color: var(--rose); }
-
-  /* ==================== SLIDE 6: TWO CASE TIMELINES ==================== */
-  .case-col {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-  .case-banner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 14px;
-    border-bottom: 2px solid var(--emerald);
-    margin-bottom: 16px;
-  }
-  .case-banner.amber { border-bottom-color: var(--amber); }
-  .case-title { font-size: 20px; font-weight: 800; color: var(--ink); }
-  .case-pill {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 700;
-    padding: 4px 11px;
-    border-radius: 999px;
-    background: var(--emerald-tint);
-    color: var(--emerald);
-  }
-  .case-pill.amber { background: var(--amber-tint); color: var(--amber); }
-  .case-quote {
-    font-size: 14.5px;
-    color: var(--ink-2);
-    background: var(--canvas-soft);
-    padding: 12px 16px;
-    border-radius: 8px;
-    margin-bottom: 18px;
-    line-height: 1.5;
-  }
-  .timeline {
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-    position: relative;
-    padding-left: 24px;
-    flex: 1;
-  }
-  .timeline::before {
-    content: "";
-    position: absolute;
-    left: 6px;
-    top: 8px;
-    bottom: 12px;
-    width: 2px;
-    background: var(--line);
-  }
-  .tl-item {
-    position: relative;
-    font-size: 15px;
-    line-height: 1.45;
-    color: var(--ink-2);
-  }
-  .tl-item::before {
-    content: "";
-    position: absolute;
-    left: -23px;
-    top: 6px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #fff;
-    border: 3px solid var(--indigo-bright);
-  }
-  .tl-item.final::before { border-color: var(--emerald); background: var(--emerald); }
-  .tl-item.warn::before { border-color: var(--amber); background: var(--amber); }
-  .tl-tool {
-    font-family: var(--font-mono);
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-right: 8px;
-  }
-
-  /* ==================== SLIDE 7: PIPELINE ==================== */
-  .pipe-3 {
-    display: grid;
-    grid-template-columns: 1fr 34px 1fr 34px 1fr;
-    align-items: center;
-    margin-bottom: 34px;
-  }
-  .pipe-box {
-    background: var(--canvas-soft);
-    border-top: 4px solid var(--line-strong);
-    padding: 18px 22px;
-    border-radius: 0 0 12px 12px;
-  }
-  .pipe-box.sft { border-top-color: var(--indigo-bright); background: #f5f7ff; }
-  .pipe-box.dpo { border-top-color: var(--emerald); background: #f0fdf8; }
-  .pipe-arrow {
-    text-align: center;
-    font-size: 26px;
-    font-weight: 800;
-    color: #94a3b8;
-  }
-  .pipe-tag {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--ink-3);
-    margin-bottom: 6px;
-  }
-  .pipe-box.sft .pipe-tag { color: var(--indigo); }
-  .pipe-box.dpo .pipe-tag { color: var(--emerald); }
-  .pipe-name { font-size: 20px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
-  .pipe-meta { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
-
-  /* ==================== SLIDE 8: BEFORE/AFTER DIFF ==================== */
-  .diff-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-    flex: 1;
-    justify-content: center;
-  }
-  .diff-row {
-    display: grid;
-    grid-template-columns: 210px 1fr 42px 1fr;
-    align-items: stretch;
-    gap: 16px;
-  }
-  .diff-label {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-right: 12px;
-    border-right: 2px solid var(--line);
-  }
-  .diff-stage {
-    font-size: 12.5px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    color: var(--indigo);
-    margin-bottom: 5px;
-  }
-  .diff-stage.em { color: var(--emerald); }
-  .diff-case { font-size: 19px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
-  .diff-id { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-3); }
-
-  .diff-box {
-    padding: 20px 24px;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 8px;
-  }
-  .diff-box.bad { background: var(--rose-tint); border-left: 4px solid var(--rose); }
-  .diff-box.good { background: var(--emerald-tint); border-left: 4px solid var(--emerald); }
-  .diff-box-h {
-    font-size: 14px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .diff-box.bad .diff-box-h { color: var(--rose); }
-  .diff-box.good .diff-box-h { color: var(--emerald); }
-  .diff-box-p { font-size: 15.5px; color: var(--ink); line-height: 1.5; }
-  .diff-mid {
-    display: grid;
-    place-items: center;
-    font-size: 28px;
-    font-weight: 900;
-    color: var(--indigo-bright);
-  }
-
-  /* ==================== SLIDE 10: HORIZONTAL BARS ==================== */
-  .hbar-list {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-  .hbar-row { display: flex; flex-direction: column; gap: 8px; }
-  .hbar-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-  }
-  .hbar-name { font-size: 17px; font-weight: 800; color: var(--ink); }
-  .hbar-val { font-family: var(--font-mono); font-size: 22px; font-weight: 900; }
-  .hbar-track {
-    height: 14px;
-    background: #f1f5f9;
-    border-radius: 999px;
-    overflow: hidden;
-    position: relative;
-  }
-  .hbar-fill {
-    height: 100%;
-    border-radius: 999px;
-  }
-  .hbar-sub { font-size: 13.5px; color: var(--ink-3); }
-
-  /* ==================== SLIDE 12: DEMO LAUNCHPAD ==================== */
-  .demo-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-    flex: 1;
-    align-items: stretch;
-  }
-  .demo-card {
-    background: var(--canvas-soft);
-    border-top: 4px solid var(--indigo);
-    border-radius: 0 0 14px 14px;
-    padding: 30px 32px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-  .demo-card.em { border-top-color: var(--emerald); }
-  .demo-kicker {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--indigo);
-    letter-spacing: 0.05em;
-  }
-  .demo-card.em .demo-kicker { color: var(--emerald); }
-  .demo-h { font-size: 24px; font-weight: 800; color: var(--ink); line-height: 1.25; }
-  .demo-p { font-size: 16px; color: var(--ink-2); line-height: 1.55; }
-  .demo-compare {
-    margin-top: auto;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-  .dc-cell { font-size: 14.5px; line-height: 1.5; }
-  .dc-cell strong { display: block; font-size: 16px; margin-bottom: 3px; }
-
-  .demo-actions {
-    margin-top: 26px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .btn-launch {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--indigo);
-    color: #fff;
-    text-decoration: none;
-    font-size: 17px;
-    font-weight: 700;
-    padding: 14px 28px;
-    border-radius: 10px;
-    transition: background 0.15s;
-    cursor: pointer;
-    border: none;
-  }
-  .btn-launch:hover { background: #3730a3; }
-  .btn-ghost {
-    background: transparent;
-    border: 1px solid var(--line-strong);
-    color: var(--ink-2);
-    font-size: 15px;
-    font-weight: 600;
-    padding: 12px 20px;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .btn-ghost:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-tint); }
-
-  /* ==================== SLIDE 13: CHECKLIST + ROADMAP ==================== */
-  .check-list {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-  .check-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--line);
-  }
-  .check-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .check-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--emerald-tint);
-    color: var(--emerald);
-    display: grid;
-    place-items: center;
-    font-size: 15px;
-    font-weight: 900;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-  .check-title { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
-  .check-sub { font-size: 14.5px; color: var(--ink-2); }
-
-  .future-step {
-    display: flex;
-    gap: 18px;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .future-step:last-child { border-bottom: none; }
-  .future-idx {
-    font-family: var(--font-mono);
-    font-size: 20px;
-    font-weight: 900;
-    color: var(--indigo-bright);
-    width: 34px;
-    flex-shrink: 0;
-  }
-  .future-title { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
-  .future-desc { font-size: 14.5px; color: var(--ink-2); line-height: 1.5; }
-
-  /* ==================== SLIDE 14: CLOSING ==================== */
-  .closing-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 20px 0 8px;
-  }
-  .closing-main {
-    margin: auto 0;
-  }
-  .closing-title {
-    font-size: 54px;
-    font-weight: 900;
-    letter-spacing: -0.025em;
-    color: #fff;
-    margin-bottom: 20px;
-  }
-  .closing-recap {
-    font-size: 22px;
-    color: #cbd5e1;
-    line-height: 1.6;
-  }
-  .closing-recap strong { color: #34d399; }
-  .qa-dock {
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    padding-top: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .qa-label { font-size: 14px; color: #94a3b8; font-weight: 600; }
-  .qa-btns { display: flex; gap: 12px; }
-  .qa-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #e2e8f0;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 10px 18px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .qa-btn:hover { background: rgba(99, 102, 241, 0.35); border-color: #818cf8; color: #fff; }
-
-  /* ==================== WHISPER-QUIET FLOATING HUD ==================== */
+  /* ==================== AUTO-HIDE HUD & TELEPROMPTER ==================== */
   .hud {
     position: fixed;
-    right: 20px;
-    bottom: 18px;
+    right: 16px;
+    bottom: 14px;
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: rgba(15, 23, 42, 0.72);
-    backdrop-filter: blur(10px);
+    gap: 4px;
+    background: rgba(20, 21, 24, 0.85);
+    backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 6px 10px;
-    border-radius: 999px;
-    color: #e2e8f0;
+    padding: 4px 8px;
+    border-radius: 4px;
     z-index: 200;
-    opacity: 0.38;
-    transition: opacity 0.2s ease;
+    opacity: 0;
+    transition: opacity 0.2s;
   }
-  .hud:hover, .hud:focus-within { opacity: 1; }
+
+  .hud:hover, body.show-hud .hud {
+    opacity: 0.92;
+  }
+
   .hud-btn {
     background: transparent;
     border: none;
-    color: #e2e8f0;
-    font-size: 14px;
-    font-weight: 700;
-    width: 30px;
-    height: 28px;
-    border-radius: 999px;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    transition: background 0.15s;
-  }
-  .hud-btn:hover { background: rgba(255, 255, 255, 0.16); }
-  .hud-btn.wide { width: auto; padding: 0 10px; font-size: 12.5px; font-weight: 600; }
-  .hud-counter {
-    font-family: var(--font-mono);
+    color: #e5e7eb;
     font-size: 12.5px;
-    font-weight: 700;
-    padding: 0 8px;
-    color: #cbd5e1;
+    font-weight: 600;
+    padding: 4px 7px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: var(--sans);
   }
-  .hud-sep { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.18); margin: 0 2px; }
 
-  /* ==================== OVERVIEW & APPENDIX MODALS ==================== */
-  .overlay {
+  .hud-btn:hover { background: rgba(255, 255, 255, 0.15); }
+
+  .hud-cnt {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #cbd5e1;
+    padding: 0 5px;
+  }
+
+  .notes-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    max-width: 960px;
+    width: calc(100% - 260px);
+    background: rgba(20, 21, 24, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f3f4f6;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    z-index: 210;
+    display: none;
+  }
+
+  .notes-bar.open { display: block; }
+
+  .ov-modal {
     position: fixed;
     inset: 0;
-    background: rgba(9, 13, 24, 0.86);
-    backdrop-filter: blur(10px);
+    background: rgba(16, 17, 20, 0.92);
+    backdrop-filter: blur(8px);
     z-index: 300;
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 36px;
+    padding: 40px;
   }
-  .overlay.open { display: flex; }
 
-  .overview-panel {
-    width: 100%;
-    max-width: 1180px;
-    max-height: 90vh;
-    overflow-y: auto;
-  }
-  .overview-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: #fff;
-    margin-bottom: 22px;
-  }
-  .overview-head h3 { font-size: 20px; font-weight: 800; }
-  .overview-grid {
+  .ov-modal.open { display: flex; }
+
+  .ov-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-top: 18px;
   }
-  .ov-card {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 10px;
-    padding: 16px 18px;
-    color: #e2e8f0;
-    cursor: pointer;
-    text-align: left;
-    transition: all 0.15s;
-  }
-  .ov-card:hover { background: rgba(99, 102, 241, 0.25); border-color: #818cf8; transform: translateY(-2px); }
-  .ov-card.current { border-color: #34d399; background: rgba(16, 185, 129, 0.18); }
-  .ov-num { font-family: var(--font-mono); font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
-  .ov-title { font-size: 15px; font-weight: 700; line-height: 1.35; }
 
-  .modal-box {
-    background: #fff;
-    color: var(--ink);
-    width: 100%;
-    max-width: 900px;
-    max-height: 86vh;
-    border-radius: 14px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
-  }
-  .modal-head {
-    padding: 20px 28px;
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .modal-head h3 { font-size: 20px; font-weight: 800; }
-  .modal-close {
-    background: var(--canvas-soft);
-    border: 1px solid var(--line);
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    font-size: 18px;
-    cursor: pointer;
-    color: var(--ink-2);
-  }
-  .modal-body {
-    padding: 24px 28px 28px;
-    overflow-y: auto;
-    font-size: 15px;
-    line-height: 1.65;
-    color: var(--ink-2);
-    user-select: text;
-  }
-  .modal-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 12px;
-    font-size: 14px;
-  }
-  .modal-table th, .modal-table td {
+  .ov-item {
+    background: #1e2028;
+    border: 1px solid #323644;
+    border-radius: 4px;
+    padding: 14px 16px;
     text-align: left;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--line);
+    color: #e5e7eb;
+    cursor: pointer;
+    font-family: var(--sans);
   }
-  .modal-table th { background: var(--canvas-soft); font-weight: 700; color: var(--ink); }
+
+  .ov-item:hover { border-color: #60a5fa; }
+  .ov-item.cur { border-color: #3b82f6; background: #232a3b; }
 
   /* ==================== PRINT / PDF 16:9 ==================== */
   @media print {
-    @page { size: 1280px 720px; margin: 0; }
+    @page { size: 1600px 900px; margin: 0; }
     html, body {
-      overflow: visible !important;
+      width: 1600px !important;
       height: auto !important;
-      background: #fff !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      overflow: visible !important;
+      background: #ffffff !important;
     }
-    .stage { position: static !important; display: block !important; }
-    .deck-viewport {
-      width: 1280px !important;
+    .stage { position: static !important; overflow: visible !important; }
+    .deck {
+      position: static !important;
+      width: 1600px !important;
       height: auto !important;
       transform: none !important;
       box-shadow: none !important;
-      border-radius: 0 !important;
       overflow: visible !important;
     }
     .slide {
       position: relative !important;
       display: flex !important;
+      width: 1600px !important;
+      height: 900px !important;
       page-break-after: always;
       break-after: page;
     }
-    .hud, .overlay { display: none !important; }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+    .hud, .notes-bar, .ov-modal { display: none !important; }
   }
 </style>
 </head>
 <body>
 
 <div class="stage">
-  <div class="deck-viewport" id="viewport">
+  <div class="deck" id="deck">
 
-    <!-- ==================== SLIDE 01: COVER ==================== -->
-    <section class="slide dark active" data-title="封面 · 核心成果总览">
-      <div class="cover-wrap">
-        <div class="cover-tag">《大模型原理与应用》课程实践汇报</div>
+    <!-- ===================================================================== -->
+    <!-- P01 · COVER                                                           -->
+    <!-- ===================================================================== -->
+    <section class="slide active" data-title="P01 · 封面" data-note="开场：单张 RTX 3060 12GB 显卡上的 Qwen3-4B 两阶段后训练（QLoRA SFT -> Step-DPO+RPO）与 11 个确定性工具闭环，400 题盲测端到端通过率从 18.5% 提升至 89.5%。">
+      <div class="cover-hero">
+        <h1 class="cover-h1">电商智能售后履约与工单 Agent</h1>
+        <p class="cover-sub" style="margin-bottom:0">
+          单卡 12GB 上的 <strong>4B 小模型两阶段微调</strong>与可验证工具闭环
+        </p>
+      </div>
 
-        <div class="cover-hero">
-          <h1 class="cover-title">电商智能售后履约与工单 Agent</h1>
-          <p class="cover-sub">
-            单张 <strong>RTX 3060 12GB</strong> 显卡上的 <strong>4B 小模型</strong>两阶段对齐实践<br/>
-            QLoRA SFT → 零泄漏 Step-DPO + RPO · 11 工具可验证闭环 · 400 题盲测验证
-          </p>
+      <div class="cover-kpis">
+        <div>
+          <div class="ck-val c-blue">94.8%</div>
+          <div class="ck-lbl">工具调用准确率</div>
         </div>
-
-        <div class="cover-kpis">
-          <div class="cover-kpi">
-            <div class="cover-kpi-val blue">94.75%</div>
-            <div class="cover-kpi-lbl">工具调用准确率（379 / 400）</div>
-          </div>
-          <div class="cover-kpi">
-            <div class="cover-kpi-val green">90.50%</div>
-            <div class="cover-kpi-lbl">业务结局准确率（362 / 400）</div>
-          </div>
-          <div class="cover-kpi">
-            <div class="cover-kpi-val white">89.50%</div>
-            <div class="cover-kpi-lbl">双指标全对（较 Base +71.0 pp）</div>
-          </div>
-          <div class="cover-kpi">
-            <div class="cover-kpi-val amber">3.43 GiB</div>
-            <div class="cover-kpi-lbl">单卡推理峰值显存（热切三权重）</div>
-          </div>
+        <div class="vr"></div>
+        <div>
+          <div class="ck-val">90.5%</div>
+          <div class="ck-lbl">业务结局准确率</div>
+        </div>
+        <div class="vr"></div>
+        <div>
+          <div class="ck-val">89.5%</div>
+          <div class="ck-lbl">双指标全对率</div>
+        </div>
+        <div class="vr"></div>
+        <div>
+          <div class="ck-val">3.43<span style="font-size:30px;margin-left:5px">GiB</span></div>
+          <div class="ck-lbl">单卡推理显存</div>
         </div>
       </div>
-      <div class="slide-progress" style="width: 7.14%"></div>
     </section>
 
-    <!-- ==================== SLIDE 02: ROADMAP ==================== -->
-    <section class="slide" data-title="全篇导览 · 五幕叙事">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">01 · 全篇预览</div>
-          <h2 class="s-title">如何让 4B 小模型在真实电商售后中稳定履约？</h2>
+    <!-- ===================================================================== -->
+    <!-- P02 · BUSINESS SOP & ROADMAP                                          -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P02 · 业务闭环与导览" data-note="平台基线：RTX 3060 12GB + Qwen3-4B + LangGraph + 10 表 SQLite。面向买家自然口语诉求，跑通五道售后关卡，最终交付可判分的数据库真实写库状态、JSONL 轨迹与合规答复。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>01</b>业务闭环与导览</span>
+          <span class="s-idx">02 / 12</span>
         </div>
-        <div class="s-num">02 / 14</div>
+        <h2 class="s-title">跑通五道售后关卡，交付<span class="c-blue">可验真落库</span>结果</h2>
       </div>
 
       <div class="s-body">
-        <div class="roadmap">
-          <div class="road-col">
-            <div class="road-num">01</div>
-            <div class="road-title">为什么要做</div>
-            <div class="road-desc">电商五道售后 SOP 痛点，与未微调 4B 零样本仅 18.50% 的真实败因。</div>
-            <div class="road-pages">P03</div>
+        <div class="sop-row">
+          <div class="sop-io">
+            <div style="font-size:23px;font-weight:800;margin-bottom:12px">买家口语诉求</div>
+            <div style="font-size:16.5px;color:var(--ink-3);line-height:1.65">
+              退货退款 / 换货<br/>
+              大促降价价保<br/>
+              多件满减拆单<br/>
+              缺凭证 / 店铺拒退
+            </div>
           </div>
-          <div class="road-col">
-            <div class="road-num">02</div>
-            <div class="road-title">架构与工具</div>
-            <div class="road-desc">LangGraph 状态机 + 11 个确定性工具 + ¥500 资金红线 HITL 门禁。</div>
-            <div class="road-pages">P04</div>
+
+          <div class="arr">→</div>
+
+          <div class="sop-5">
+            <div class="sop-card">
+              <div class="mono c-muted" style="font-size:15px;font-weight:800;margin-bottom:10px">01</div>
+              <div style="font-size:21px;font-weight:800;margin-bottom:8px">满减拆单</div>
+              <div style="font-size:15.5px;color:var(--ink-3);line-height:1.5">拆解子单实付与优惠分摊</div>
+            </div>
+
+            <div class="sop-card">
+              <div class="mono c-muted" style="font-size:15px;font-weight:800;margin-bottom:10px">02</div>
+              <div style="font-size:21px;font-weight:800;margin-bottom:8px">签收时效</div>
+              <div style="font-size:15.5px;color:var(--ink-3);line-height:1.5">核算签收天数与运费险</div>
+            </div>
+
+            <div class="sop-card">
+              <div class="mono c-muted" style="font-size:15px;font-weight:800;margin-bottom:10px">03</div>
+              <div style="font-size:21px;font-weight:800;margin-bottom:8px">版本政策</div>
+              <div style="font-size:15.5px;color:var(--ink-3);line-height:1.5">按下单日锁定政策版本</div>
+            </div>
+
+            <div class="sop-card">
+              <div class="mono c-muted" style="font-size:15px;font-weight:800;margin-bottom:10px">04</div>
+              <div style="font-size:21px;font-weight:800;margin-bottom:8px">凭证与精算</div>
+              <div style="font-size:15.5px;color:var(--ink-3);line-height:1.5">核验凭证库存与实退分值</div>
+            </div>
+
+            <div class="sop-card red">
+              <div class="mono c-red" style="font-size:15px;font-weight:800;margin-bottom:10px">05</div>
+              <div style="font-size:21px;font-weight:800;margin-bottom:8px">风控门禁</div>
+              <div style="font-size:15.5px;color:var(--ink-3);line-height:1.5">冲突转人工与 ≥¥500 审批</div>
+            </div>
           </div>
-          <div class="road-col hi">
-            <div class="road-num">03</div>
-            <div class="road-title">数据与训练</div>
-            <div class="road-desc">820 题零泄漏四池数据、两阶段对齐，把 DPO 显存压到 5.27 GiB。</div>
-            <div class="road-pages">P05 – P08</div>
-          </div>
-          <div class="road-col hi2">
-            <div class="road-num">04</div>
-            <div class="road-title">400 题战报</div>
-            <div class="road-desc">三阶段公平盲测、未见政策 POL-v3.x 泛化切片与 42 错例归因。</div>
-            <div class="road-pages">P09 – P11</div>
-          </div>
-          <div class="road-col">
-            <div class="road-num">05</div>
-            <div class="road-title">实机与演进</div>
-            <div class="road-desc">三路实时 PK 与大额人工拦截演示，以及后续 4 层生产化路线。</div>
-            <div class="road-pages">P12 – P14</div>
+
+          <div class="arr">→</div>
+
+          <div class="sop-io out">
+            <div style="font-size:23px;font-weight:800;margin-bottom:14px">可验真交付</div>
+            <div style="font-size:16.5px;line-height:1.75;opacity:0.95">
+              1. SQLite 真实写库<br/>
+              2. JSONL 证据轨迹<br/>
+              3. 合规中文答复
+            </div>
           </div>
         </div>
 
-        <div class="platform-bar">
-          <span><strong>运行平台：</strong>RTX 3060 12GB（可用 10.1 GiB）· Ubuntu 24.04</span>
-          <span><strong>基座模型：</strong>Qwen3-4B-Instruct-2507 (4-bit NF4 + PEFT)</span>
-          <span><strong>可验收输出：</strong>SQLite 真实写库 + JSONL 轨迹 + 合规答复</span>
-        </div>
-      </div>
-      <div class="slide-progress" style="width: 14.28%"></div>
-    </section>
+        <div class="hr"></div>
 
-    <!-- ==================== SLIDE 03: PAIN POINTS ==================== -->
-    <section class="slide" data-title="背景痛点 · Base 摸底仅 18.50%">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">02 · 为什么要做</div>
-          <h2 class="s-title">通用大模型做售后客服，为什么一到真业务就"翻车"？</h2>
-        </div>
-        <div class="s-num">03 / 14</div>
-      </div>
-
-      <div class="s-body">
-        <div class="sop-strip">
-          <div class="sop-node">
-            <div class="sop-step">STEP 01</div>
-            <div class="sop-name">拆单查物流</div>
-            <div class="sop-hint">多件满减子单 + 签收天数与运费险</div>
-          </div>
-          <div class="sop-node">
-            <div class="sop-step">STEP 02</div>
-            <div class="sop-name">匹配政策版本</div>
-            <div class="sop-hint">按下单日期锁定 POL-v1 / v2 / v3.x</div>
-          </div>
-          <div class="sop-node">
-            <div class="sop-step">STEP 03</div>
-            <div class="sop-name">核验资格凭证</div>
-            <div class="sop-hint">质检图/视频真伪、库存与价保排除项</div>
-          </div>
-          <div class="sop-node">
-            <div class="sop-step">STEP 04</div>
-            <div class="sop-name">精确核算金额</div>
-            <div class="sop-hint">满减扣回、运费归属与实退精确到分</div>
-          </div>
-          <div class="sop-node">
-            <div class="sop-step">STEP 05</div>
-            <div class="sop-name">风控与落库闸门</div>
-            <div class="sop-hint">冲突 / 高风控 / ≥¥500 强制人工审批</div>
-          </div>
-        </div>
-
-        <div class="vs-panel">
+        <div class="cols-4">
           <div>
-            <div class="vs-col-head rose">
-              <div class="vs-col-title c-rose">未微调 Qwen3-4B Base 摸底</div>
-              <div class="vs-badge c-rose">18.50%</div>
-            </div>
-            <ul class="clean-list">
-              <li><span class="dot" style="background:var(--rose)"></span><div><strong>空口造单幻觉（306 错题主因）：</strong>查完订单就输出华丽表格称"已退货"，后台工单表实际 <strong>0 条写入</strong>。</div></li>
-              <li><span class="dot" style="background:var(--rose)"></span><div><strong>漏查凭证与版本错配：</strong>跳过质检凭证校验，或把旧政策直接套用到新订单。</div></li>
-              <li><span class="dot" style="background:var(--rose)"></span><div><strong>冲突场景只会口头安抚：</strong>遇到政策冲突或高风控不落人工队列，多件混合易触发死循环。</div></li>
-            </ul>
+            <div class="col-num">01</div>
+            <div class="col-h">痛点与动机</div>
+            <div class="col-p">基座 18.5% 空口造单事故与微调必要性</div>
           </div>
-
+          <div class="vr"></div>
           <div>
-            <div class="vs-col-head indigo">
-              <div class="vs-col-title c-indigo">为什么选择本地 4B + 后训练？</div>
-              <div class="vs-badge c-indigo">3 大刚需</div>
-            </div>
-            <ul class="clean-list">
-              <li><span class="dot" style="background:var(--indigo)"></span><div><strong>隐私与成本：</strong>订单与风控数据不出内网，4B 单卡部署远低于闭源 API 百万级调用开销。</div></li>
-              <li><span class="dot" style="background:var(--indigo)"></span><div><strong>确定性分工：</strong>LLM 专攻口语理解与多工具编排；算钱、日期、库存与写库全部交由代码工具兜底。</div></li>
-              <li><span class="dot" style="background:var(--indigo)"></span><div><strong>12GB 极限约束：</strong>在消费级 RTX 3060 上跑通 SFT → 偏好对齐 → 实时流式推理全闭环。</div></li>
-            </ul>
+            <div class="col-num">02</div>
+            <div class="col-h">架构与数据</div>
+            <div class="col-p">11 个确定性工具与 820 题零泄漏隔离</div>
           </div>
-        </div>
-      </div>
-      <div class="slide-progress" style="width: 21.42%"></div>
-    </section>
-
-    <!-- ==================== SLIDE 04: ARCHITECTURE & 11 TOOLS ==================== -->
-    <section class="slide" data-title="系统架构 · 状态机与 11 个工具">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">03 · 系统设计</div>
-          <h2 class="s-title">LangGraph 状态机 + 11 个确定性工具，把资金风险锁在代码层</h2>
-        </div>
-        <div class="s-num">04 / 14</div>
-      </div>
-
-      <div class="s-body">
-        <div class="cols cols-48-52">
-          <!-- Left: Clean Airy SVG Architecture -->
+          <div class="vr"></div>
           <div>
-            <svg viewBox="0 0 540 465" width="100%" height="auto" style="display:block">
-              <defs>
-                <marker id="arr-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                  <path d="M 0 1 L 8 5 L 0 9 z" fill="#4338ca"/>
-                </marker>
-                <marker id="arr-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                  <path d="M 0 1 L 8 5 L 0 9 z" fill="#059669"/>
-                </marker>
-                <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                  <path d="M 0 1 L 8 5 L 0 9 z" fill="#e11d48"/>
-                </marker>
-              </defs>
-
-              <!-- User Input -->
-              <rect x="130" y="8" width="280" height="48" rx="24" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-              <text x="270" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">买家口语售后诉求（多件 / 异常）</text>
-              <line x1="270" y1="56" x2="270" y2="86" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-i)"/>
-
-              <!-- Agent Node -->
-              <rect x="65" y="92" width="410" height="74" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
-              <text x="270" y="122" text-anchor="middle" font-size="18" font-weight="800" fill="#312e81">agent_node · Qwen3-4B 决策引擎</text>
-              <text x="270" y="148" text-anchor="middle" font-size="13.5" fill="#4338ca">max_steps = 16 · 同调用熔断 = 2 · 全轨迹 JSONL 落盘</text>
-
-              <!-- Bi-directional arrows to tool_node -->
-              <line x1="185" y1="166" x2="185" y2="210" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-i)"/>
-              <text x="172" y="193" text-anchor="end" font-size="13" font-weight="600" fill="#4338ca">工具调用</text>
-              <line x1="355" y1="214" x2="355" y2="170" stroke="#059669" stroke-width="2" marker-end="url(#arr-e)"/>
-              <text x="368" y="193" text-anchor="start" font-size="13" font-weight="600" fill="#059669">确定性回执</text>
-
-              <!-- Tool Node -->
-              <rect x="65" y="216" width="410" height="72" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
-              <text x="270" y="246" text-anchor="middle" font-size="18" font-weight="800" fill="#0f172a">tool_node · 11 工具执行与前置校验</text>
-              <text x="270" y="271" text-anchor="middle" font-size="13.5" fill="#475569">10 表 SQLite 沙箱（8 只读 + 2 可写）· 紧凑 Schema (1,273 tok)</text>
-
-              <!-- Branch down to HITL & Final -->
-              <path d="M 165 288 L 165 330" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-r)"/>
-              <path d="M 375 288 L 375 330" stroke="#059669" stroke-width="2" marker-end="url(#arr-e)"/>
-
-              <!-- HITL Gate -->
-              <rect x="20" y="336" width="248" height="96" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
-              <text x="144" y="366" text-anchor="middle" font-size="16.5" font-weight="800" fill="#be123c">hitl_gate_node 资金闸门</text>
-              <text x="144" y="391" text-anchor="middle" font-size="13.5" fill="#881337">≥ ¥500 / 高敏自动 interrupt()</text>
-              <text x="144" y="414" text-anchor="middle" font-size="13" font-weight="700" fill="#e11d48">批准落库 · 驳回零写库</text>
-
-              <!-- DB Commit & Reply -->
-              <rect x="288" y="336" width="232" height="96" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-              <text x="404" y="366" text-anchor="middle" font-size="16.5" font-weight="800" fill="#065f46">真实落库 &amp; 合规回复</text>
-              <text x="404" y="391" text-anchor="middle" font-size="13.5" fill="#047857">aftersales_tickets</text>
-              <text x="404" y="414" text-anchor="middle" font-size="13.5" fill="#047857">human_escalations</text>
-            </svg>
+            <div class="col-num">03</div>
+            <div class="col-h">两阶段微调</div>
+            <div class="col-p">5.27 GiB 显存破局与分叉步精准纠偏</div>
           </div>
-
-          <!-- Right: Clean 3-group 11-Tool Map -->
-          <div class="tool-groups">
-            <div class="t-group">
-              <div class="t-group-head">查询取证层 <span class="t-group-cnt">4 工具 · 只读</span></div>
-              <div class="t-chips">
-                <span class="t-chip">订单拆单 <code>get_order_detail</code></span>
-                <span class="t-chip">物流签收 <code>get_logistics_status</code></span>
-                <span class="t-chip">版本政策 <code>get_policy_rules</code></span>
-                <span class="t-chip">质检凭证 <code>check_evidence_status</code></span>
-              </div>
-            </div>
-
-            <div class="t-group">
-              <div class="t-group-head">确定性核验与核算层 <span class="t-group-cnt emerald">5 工具 · 零心算</span></div>
-              <div class="t-chips">
-                <span class="t-chip">风控画像 <code>check_user_risk_profile</code></span>
-                <span class="t-chip">退换资格 <code>verify_aftersales_eligibility</code></span>
-                <span class="t-chip">满减实退 <code>calculate_refund_amount</code></span>
-                <span class="t-chip">换货库存 <code>check_sku_inventory</code></span>
-                <span class="t-chip">价保差额 <code>check_price_protection</code></span>
-              </div>
-            </div>
-
-            <div class="t-group">
-              <div class="t-group-head">受控写库履约层 <span class="t-group-cnt rose">2 工具 · 强前置门禁</span></div>
-              <div class="t-chips">
-                <span class="t-chip write">建单锁库 <code>create_aftersales_ticket</code></span>
-                <span class="t-chip write">升级人工 <code>escalate_to_human</code></span>
-              </div>
-            </div>
-
-            <div class="callout">
-              <strong>工程亮点：</strong>全部 11 工具通过 <strong>31 项</strong>正/反单测（如缺货返回备选规格、未先查凭证直接拒写库），8 步完整轨迹压缩至 <strong>1,273 tokens</strong>。
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="slide-progress" style="width: 28.57%"></div>
-    </section>
-
-    <!-- ==================== SLIDE 05: DATASET DESIGN ==================== -->
-    <section class="slide" data-title="数据设计 · 820 题零泄漏四池">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">04 · 数据工程（1 / 2）</div>
-          <h2 class="s-title">820 题零泄漏四池工厂：实体、单价与政策版本硬隔离</h2>
-        </div>
-        <div class="s-num">05 / 14</div>
-      </div>
-
-      <div class="s-body">
-        <div class="cols cols-55-45">
-          <!-- Left: Clean Horizontal Stacked Bar Chart -->
+          <div class="vr"></div>
           <div>
-            <div style="font-size:15px;font-weight:700;color:var(--ink-2);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
-              <span>四池样本规模与三类任务构成（总计 820 题）</span>
-              <span style="display:flex;gap:14px;font-size:13px;font-weight:600">
-                <span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#6366f1;margin-right:5px"></i>基础售后</span>
-                <span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#10b981;margin-right:5px"></i>跨工具协同</span>
-                <span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#f59e0b;margin-right:5px"></i>异常边界</span>
-              </span>
-            </div>
-
-            <svg viewBox="0 0 620 355" width="100%" height="auto" style="display:block">
-              <!-- Pool 1: test (400) -->
-              <text x="0" y="28" font-size="16" font-weight="800" fill="#0f172a">test 独立盲测</text>
-              <text x="615" y="28" text-anchor="end" font-size="16" font-weight="900" fill="#059669">400 题（含 165 未见 v3.x）</text>
-              <rect x="0" y="40" width="180" height="34" rx="6" fill="#6366f1"/>
-              <rect x="183" y="40" width="240" height="34" rx="4" fill="#10b981"/>
-              <rect x="426" y="40" width="180" height="34" rx="6" fill="#f59e0b"/>
-              <text x="90" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">120</text>
-              <text x="303" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">160</text>
-              <text x="516" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">120</text>
-
-              <!-- Pool 2: train (250) -->
-              <text x="0" y="114" font-size="16" font-weight="800" fill="#0f172a">train 训练集</text>
-              <text x="615" y="114" text-anchor="end" font-size="15" font-weight="700" fill="#475569">250 题（0 条 v3.x · 24 原型）</text>
-              <rect x="0" y="126" width="120" height="34" rx="6" fill="#6366f1"/>
-              <rect x="123" y="126" width="135" height="34" rx="4" fill="#10b981"/>
-              <rect x="261" y="126" width="120" height="34" rx="6" fill="#f59e0b"/>
-              <text x="60" y="148" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">80</text>
-              <text x="190" y="148" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">90</text>
-              <text x="321" y="148" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">80</text>
-
-              <!-- Pool 3: dpo_mine (120) -->
-              <text x="0" y="200" font-size="16" font-weight="800" fill="#0f172a">dpo_mine 专挖池</text>
-              <text x="615" y="200" text-anchor="end" font-size="15" font-weight="700" fill="#475569">120 题（0 条 v3.x · 聚焦难题）</text>
-              <rect x="0" y="212" width="14" height="34" rx="4" fill="#6366f1"/>
-              <rect x="17" y="212" width="105" height="34" rx="4" fill="#10b981"/>
-              <rect x="125" y="212" width="66" height="34" rx="6" fill="#f59e0b"/>
-              <text x="69" y="234" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff">70</text>
-              <text x="158" y="234" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff">44</text>
-              <text x="202" y="234" font-size="13" font-weight="600" fill="#64748b">+ 6 基础</text>
-
-              <!-- Pool 4: val (50) -->
-              <text x="0" y="286" font-size="16" font-weight="800" fill="#0f172a">val 验证集</text>
-              <text x="615" y="286" text-anchor="end" font-size="15" font-weight="700" fill="#475569">50 题（超参与早停选型）</text>
-              <rect x="0" y="298" width="23" height="34" rx="5" fill="#6366f1"/>
-              <rect x="26" y="298" width="30" height="34" rx="4" fill="#10b981"/>
-              <rect x="59" y="298" width="23" height="34" rx="5" fill="#f59e0b"/>
-              <text x="95" y="320" font-size="13.5" font-weight="700" fill="#475569">15 基础 · 20 跨工具 · 15 异常</text>
-            </svg>
-          </div>
-
-          <!-- Right: 3 Clean Guardrails -->
-          <div class="points">
-            <div class="pt indigo">
-              <div class="pt-kicker">01 · 零幻觉真源</div>
-              <div class="pt-title">Oracle 实跑 11 工具生成标准答案</div>
-              <div class="pt-desc"><strong>820 / 820 (100%)</strong> 经自动判分器验真，再由 14 路 JDDC 风格改写为自然买家口语。</div>
-            </div>
-
-            <div class="pt emerald">
-              <div class="pt-kicker">02 · 四池实体硬隔离</div>
-              <div class="pt-title">订单、用户、商品与单价尾数全隔离</div>
-              <div class="pt-desc"><span class="mono">pytest</span> 强制审计 6 类实体与 <span class="mono">*9/*5/*8/*7</span> 价格池零重叠，杜绝记忆刷分。</div>
-            </div>
-
-            <div class="pt amber">
-              <div class="pt-kicker">03 · 双重泛化考题</div>
-              <div class="pt-title">留出未见政策 + 3 类未见复合原型</div>
-              <div class="pt-desc">盲测独有 <strong>165 题 <span class="mono">POL-v3.x</span></strong> 新政策与 <strong>44 题 <span class="mono">C8/C9/E12</span></strong> 复合难题。</div>
-            </div>
+            <div class="col-num">04</div>
+            <div class="col-h">盲测与演示</div>
+            <div class="col-p">400 题三权重对照与现场同屏流式 PK</div>
           </div>
         </div>
       </div>
-      <div class="slide-progress" style="width: 35.71%"></div>
     </section>
 
-    <!-- ==================== SLIDE 06: TWO REAL CASES ==================== -->
-    <section class="slide" data-title="真实案例 · 多工具步步回执流">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">05 · 数据工程（2 / 2）</div>
-          <h2 class="s-title">真实任务长什么样？两条端到端多工具履约轨迹</h2>
+    <!-- ===================================================================== -->
+    <!-- P03 · PAIN POINTS & BASE FAILURE                                      -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P03 · 痛点与基座翻车" data-note="未微调 Qwen3-4B 在 400 题盲测上双指标通过仅 74/400 (18.5%)，基础桶 0/120。典型错例 EXP03_CORR_G20_01：模型查完资格就跳过算账建单，表面回复已退货，后台工单表实际 0 条记录。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>02</b>痛点与立项动机</span>
+          <span class="s-idx">03 / 12</span>
         </div>
-        <div class="s-num">06 / 14</div>
+        <h2 class="s-title">未微调 4B 基座仅 <span class="c-red">18.5%</span>：空口造单成最大资损隐患</h2>
       </div>
 
       <div class="s-body">
-        <div class="cols cols-50-50 cols-top">
-          <!-- Case A -->
-          <div class="case-col">
-            <div class="case-banner">
-              <div class="case-title">案例 A · 三件混合拆单（10 工具）</div>
-              <span class="case-pill">TE_CRS_0127 · POL-v2.0</span>
-            </div>
-            <div class="case-quote">“订单 ORD_TE_0127：夹克换卡其-L；移动硬盘有故障已传视频退货；跑鞋降价申请价保。”</div>
-            <div class="timeline">
-              <div class="tl-item"><span class="tl-tool">#1–3 取证</span>查 3 子单、签收 9 天含运费险、匹配 <strong>POL-v2.0</strong></div>
-              <div class="tl-item"><span class="tl-tool">#4–5 核验</span>查库存 <span class="mono">卡其-L=500</span>、核实开箱视频凭证 <strong>VALID</strong></div>
-              <div class="tl-item"><span class="tl-tool">#6–7 资格</span>夹克换货 + 硬盘质退双件 <strong>APPROVED</strong></div>
-              <div class="tl-item"><span class="tl-tool">#8–9 算账</span>精准算退 <strong>¥318.00</strong> + 价保补差 <strong>¥30.00</strong></div>
-              <div class="tl-item final"><span class="tl-tool">#10 落库</span>合并写入 <strong>TKT-ORD_TE_0127-01</strong> 并锁定换货库存</div>
-            </div>
-          </div>
-
-          <!-- Case B -->
-          <div class="case-col">
-            <div class="case-banner amber">
-              <div class="case-title">案例 B · 新政策冲突拦截（6 工具）</div>
-              <span class="case-pill amber">TE_EXC_0290 · 未见 POL-v3.1</span>
-            </div>
-            <div class="case-quote">“订单 ORD_TE_0288 买的监听耳机有质量问题，凭证已传，但店铺写着不让退，帮我处理下。”</div>
-            <div class="timeline">
-              <div class="tl-item"><span class="tl-tool">#1–2 查单</span>第三方渠道 <span class="mono">MARKETPLACE</span>，已签收 5 天</div>
-              <div class="tl-item"><span class="tl-tool">#3 读新规</span>实时命中训练集未见 <strong>POL-v3.1</strong> 店铺冲突条款</div>
-              <div class="tl-item"><span class="tl-tool">#4 查凭证</span>确认质检凭证 <strong>VALID</strong>，非恶意退货</div>
-              <div class="tl-item"><span class="tl-tool">#5 判冲突</span>工具明确返回 <strong>CONFLICT_NEED_HUMAN</strong></div>
-              <div class="tl-item warn"><span class="tl-tool">#6 拦截升级</span>严禁私自建单（<span class="mono">tickets=0</span>），精准落 <strong>ESC-ORD_TE_0288-01</strong></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="slide-progress" style="width: 42.85%"></div>
-    </section>
-
-    <!-- ==================== SLIDE 07: TRAINING PIPELINE & 12GB VRAM ==================== -->
-    <section class="slide" data-title="训练流程 · 两阶段与 12GB 显存破局">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">06 · 算法与工程</div>
-          <h2 class="s-title">两阶段对齐 + 12GB 显存破局：把 Step-DPO 从 OOM 压到 5.27 GiB</h2>
-        </div>
-        <div class="s-num">07 / 14</div>
-      </div>
-
-      <div class="s-body">
-        <!-- Top 3-stage clean flow -->
-        <div class="pipe-3">
-          <div class="pipe-box">
-            <div class="pipe-tag">STAGE 0 · 基座摸底</div>
-            <div class="pipe-name">Qwen3-4B Base</div>
-            <div class="pipe-meta">定位 4 大翻车病症<br/>Gate-20 沉淀 14 条失败轨迹</div>
-          </div>
-          <div class="pipe-arrow">→</div>
-          <div class="pipe-box sft">
-            <div class="pipe-tag">STAGE 1 · 学通 SOP（Exp-04）</div>
-            <div class="pipe-name">QLoRA SFT</div>
-            <div class="pipe-meta">264 样本（250 train + 14 纠偏）<br/>LoRA r=16 · 50 步 · loss→0.0515</div>
-          </div>
-          <div class="pipe-arrow">→</div>
-          <div class="pipe-box dpo">
-            <div class="pipe-tag">STAGE 2 · 精准纠偏（Exp-06）</div>
-            <div class="pipe-name">Step-DPO + RPO</div>
-            <div class="pipe-meta">280 轮非盲测挖出 35 分叉偏好对<br/>β=0.1 · RPO α=0.2 · 9 步完训</div>
-          </div>
-        </div>
-
-        <!-- Bottom: VRAM Comparison Chart + 3 Key Breakthroughs -->
-        <div class="cols cols-55-45">
-          <div>
-            <div style="font-size:15px;font-weight:700;color:var(--ink-2);margin-bottom:10px">RTX 3060 12GB 实测峰值显存对比（可用红线 10.1 GiB）</div>
-            <svg viewBox="0 0 640 245" width="100%" height="auto" style="display:block">
-              <!-- Red threshold line at 10.1 / 18 * 480 + 140 = 409 -->
-              <line x1="409" y1="8" x2="409" y2="232" stroke="#e11d48" stroke-width="2" stroke-dasharray="6,5"/>
-              <text x="417" y="22" font-size="13" font-weight="800" fill="#e11d48">10.1 GiB 显存天花板</text>
-
-              <!-- Bar 1: Standard DPO (16.5 GiB -> 440px) -->
-              <text x="0" y="64" font-size="14.5" font-weight="700" fill="#64748b">标准双模型 DPO</text>
-              <rect x="140" y="44" width="440" height="28" rx="6" fill="#fecdd3"/>
-              <text x="568" y="63" text-anchor="end" font-size="14" font-weight="900" fill="#be123c">~16.5 GiB（OOM）</text>
-
-              <!-- Bar 2: Our SFT (7.11 GiB -> 190px) -->
-              <text x="0" y="116" font-size="14.5" font-weight="800" fill="#0f172a">QLoRA SFT</text>
-              <rect x="140" y="96" width="190" height="28" rx="6" fill="#6366f1"/>
-              <text x="340" y="115" font-size="15" font-weight="900" fill="#4338ca">7.11 GiB</text>
-
-              <!-- Bar 3: Our Step-DPO (5.27 GiB -> 141px) -->
-              <text x="0" y="168" font-size="14.5" font-weight="800" fill="#0f172a">Step-DPO+RPO</text>
-              <rect x="140" y="148" width="141" height="28" rx="6" fill="#10b981"/>
-              <text x="291" y="167" font-size="15" font-weight="900" fill="#059669">5.27 GiB（21.9 min）</text>
-
-              <!-- Bar 4: Inference (3.43 GiB -> 92px) -->
-              <text x="0" y="220" font-size="14.5" font-weight="800" fill="#0f172a">单卡多权重推理</text>
-              <rect x="140" y="200" width="92" height="28" rx="6" fill="#0ea5e9"/>
-              <text x="242" y="219" font-size="15" font-weight="900" fill="#0284c7">3.43 GiB（PEFT 热切）</text>
-            </svg>
-          </div>
-
-          <div class="points" style="gap:18px">
-            <div class="pt indigo">
-              <div class="pt-title">稀疏 Assistant-Only LM Head</div>
-              <div class="pt-desc">仅对预测位点投影 151K 词表，彻底砍掉 5120 长序列 Logits 显存尖峰。</div>
-            </div>
-            <div class="pt emerald">
-              <div class="pt-title">预计算 Ref + 1-序列等价拆分反传</div>
-              <div class="pt-desc">数学梯度 <strong>100% 精确等价</strong>，无须常驻双模型，峰值压至 <strong>5.27 GiB</strong>。</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="slide-progress" style="width: 50.0%"></div>
-    </section>
-
-    <!-- ==================== SLIDE 08: TRAINING SAMPLE EVIDENCE ==================== -->
-    <section class="slide" data-title="训练实证 · 失败轨迹如何变成好样本">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">07 · 失败转训练样本实证</div>
-          <h2 class="s-title">SFT 教"完整流程"，Step-DPO 专门纠偏"关键一步走歪"</h2>
-        </div>
-        <div class="s-num">08 / 14</div>
-      </div>
-
-      <div class="s-body">
-        <div class="diff-stack">
-          <!-- Row 1: Exp-03 SFT -->
-          <div class="diff-row">
-            <div class="diff-label">
-              <div class="diff-stage">STAGE 1 · SFT 纠偏</div>
-              <div class="diff-case">拒绝空口安抚</div>
-              <div class="diff-id">EXP03_CORR_G20_20</div>
-            </div>
-            <div class="diff-box bad">
-              <div class="diff-box-h">✕ Base 真实失败轨迹</div>
-              <div class="diff-box-p">前 5 步已拿到 <strong>CONFLICT_NEED_HUMAN</strong>，却直接输出大段安抚文字，未调升级工具（<span class="mono">escalations = 0</span>）。</div>
-            </div>
-            <div class="diff-mid">→</div>
-            <div class="diff-box good">
-              <div class="diff-box-h">✓ 掩码转换后的 SFT 样本</div>
-              <div class="diff-box-p">前 5 步真实回执置 <span class="mono">-100</span> 掩码，仅监督第 6 步调用 <strong>escalate_to_human</strong> 并落库 <strong>ESC-ORD_G20_20-01</strong>。</div>
-            </div>
-          </div>
-
-          <!-- Row 2: Step-DPO -->
-          <div class="diff-row">
-            <div class="diff-label">
-              <div class="diff-stage em">STAGE 2 · STEP-DPO</div>
-              <div class="diff-case">分叉点参数纠偏</div>
-              <div class="diff-id">DM_CRS_0030 · 非盲测</div>
-            </div>
-            <div class="diff-box bad">
-              <div class="diff-box-h">✕ SFT Rejected（分叉步出错）</div>
-              <div class="diff-box-p">前序步骤完全正确，但写单时忘扣买家 ¥10 运费，误传实退金额 <strong>¥504.00</strong>。</div>
-            </div>
-            <div class="diff-mid">→</div>
-            <div class="diff-box good">
-              <div class="diff-box-h">✓ Step-DPO Chosen（锁定分叉步）</div>
-              <div class="diff-box-p">共享前缀、仅在分叉步拉大正负概率差，精准传入 <strong>¥494.00</strong>，叠加 <strong>RPO α=0.2</strong> 防止退化。</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="callout" style="margin-top:22px;display:flex;justify-content:space-between;align-items:center">
-          <span><strong>另一类高频纠偏（<span class="mono">TR_CRS_0091</span>）：</strong>修复终局答复漏报实退金额，精准补全"实退 149.00 元（运费险承担）"。</span>
-          <span class="mono c-emerald" style="font-weight:800;white-space:nowrap;margin-left:20px">零盲测泄漏 · 35 分叉对</span>
-        </div>
-      </div>
-      <div class="slide-progress" style="width: 57.14%"></div>
-    </section>
-
-    <!-- ==================== SLIDE 09: HERO 400-CASE BENCHMARK ==================== -->
-    <section class="slide" data-title="400 题盲测战报 · 18.5% → 89.5%">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">08 · 核心评测结果（tau-bench 客观判分）</div>
-          <h2 class="s-title">400 题独立盲测：双指标由 18.50% 跃升至 89.50%，全面超越 80% 目标线</h2>
-        </div>
-        <div class="s-num">09 / 14</div>
-      </div>
-
-      <div class="s-body">
-        <div class="cols cols-65-35">
-          <!-- Left: Giant Crisp Grouped Bar Chart -->
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13.5px;color:var(--ink-3)">
-              <span>统一锁定 <span class="mono">temp=0.0 · max_steps=16</span>，仅切换模型权重</span>
-              <span style="display:flex;gap:16px;font-weight:700;color:var(--ink-2)">
-                <span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#cbd5e1;margin-right:6px"></i>Base</span>
-                <span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#6366f1;margin-right:6px"></i>QLoRA SFT</span>
-                <span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#059669;margin-right:6px"></i>SFT + Step-DPO</span>
-              </span>
+        <div class="split split-36-64">
+          <div style="display:flex;flex-direction:column;gap:52px">
+            <div>
+              <div class="hero-num c-red">18.5%</div>
+              <div class="hero-cap">未微调基座 400 题通过率</div>
             </div>
 
-            <svg viewBox="0 0 700 415" width="100%" height="auto" style="display:block">
-              <!-- Gridlines (y=360 is 0%, y=40 is 100%, height=320 => 3.2px per %) -->
-              <line x1="48" y1="360" x2="680" y2="360" stroke="#cbd5e1" stroke-width="1.5"/>
-              <line x1="48" y1="296" x2="680" y2="296" stroke="#f1f5f9" stroke-width="1"/>
-              <line x1="48" y1="232" x2="680" y2="232" stroke="#f1f5f9" stroke-width="1"/>
-              <line x1="48" y1="168" x2="680" y2="168" stroke="#f1f5f9" stroke-width="1"/>
-              <line x1="48" y1="40" x2="680" y2="40" stroke="#f1f5f9" stroke-width="1"/>
-
-              <!-- Y labels -->
-              <text x="40" y="364" text-anchor="end" font-size="12.5" fill="#94a3b8">0%</text>
-              <text x="40" y="236" text-anchor="end" font-size="12.5" fill="#94a3b8">40%</text>
-              <text x="40" y="172" text-anchor="end" font-size="12.5" fill="#94a3b8">60%</text>
-              <text x="40" y="108" text-anchor="end" font-size="13" font-weight="800" fill="#d97706">80%</text>
-              <text x="40" y="44" text-anchor="end" font-size="12.5" fill="#94a3b8">100%</text>
-
-              <!-- 80% Course Target Dashed Line (y = 360 - 256 = 104) -->
-              <line x1="48" y1="104" x2="680" y2="104" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7,5"/>
-              <text x="676" y="96" text-anchor="end" font-size="13" font-weight="800" fill="#d97706">课程 80% 达标线</text>
-
-              <!-- Group 1: Tool Acc (18.50 / 90.50 / 94.75) -->
-              <rect x="82" y="300.8" width="46" height="59.2" rx="6" fill="#cbd5e1"/>
-              <text x="105" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">18.5%</text>
-              <rect x="134" y="70.4" width="46" height="289.6" rx="6" fill="#6366f1"/>
-              <text x="157" y="61" text-anchor="middle" font-size="13.5" font-weight="800" fill="#4338ca">90.5%</text>
-              <rect x="186" y="56.8" width="48" height="303.2" rx="6" fill="#059669"/>
-              <text x="210" y="47" text-anchor="middle" font-size="15" font-weight="900" fill="#059669">94.75%</text>
-              <text x="158" y="388" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">工具调用 Tool Acc</text>
-              <text x="158" y="408" text-anchor="middle" font-size="13" font-weight="600" fill="#64748b">379 / 400（+4.25 pp）</text>
-
-              <!-- Group 2: Outcome Acc (23.50 / 86.75 / 90.50) -->
-              <rect x="292" y="284.8" width="46" height="75.2" rx="6" fill="#cbd5e1"/>
-              <text x="315" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">23.5%</text>
-              <rect x="344" y="82.4" width="46" height="277.6" rx="6" fill="#6366f1"/>
-              <text x="367" y="73" text-anchor="middle" font-size="13.5" font-weight="800" fill="#4338ca">86.75%</text>
-              <rect x="396" y="70.4" width="48" height="289.6" rx="6" fill="#059669"/>
-              <text x="420" y="61" text-anchor="middle" font-size="15" font-weight="900" fill="#059669">90.50%</text>
-              <text x="368" y="388" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">业务结局 Outcome</text>
-              <text x="368" y="408" text-anchor="middle" font-size="13" font-weight="600" fill="#64748b">362 / 400（+3.75 pp）</text>
-
-              <!-- Group 3: Both Pass (18.50 / 83.75 / 89.50) -->
-              <rect x="502" y="300.8" width="46" height="59.2" rx="6" fill="#cbd5e1"/>
-              <text x="525" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">18.5%</text>
-              <rect x="554" y="92.0" width="46" height="268.0" rx="6" fill="#6366f1"/>
-              <text x="577" y="83" text-anchor="middle" font-size="13.5" font-weight="800" fill="#4338ca">83.75%</text>
-              <rect x="606" y="73.6" width="48" height="286.4" rx="6" fill="#059669"/>
-              <text x="630" y="64" text-anchor="middle" font-size="15.5" font-weight="900" fill="#059669">89.50%</text>
-              <text x="578" y="388" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">端到端 Both Pass</text>
-              <text x="578" y="408" text-anchor="middle" font-size="13" font-weight="700" fill="#059669">358 / 400（+5.75 pp）</text>
-            </svg>
-          </div>
-
-          <!-- Right: 3 Giant Airy Hero Stats -->
-          <div style="display:flex;flex-direction:column;gap:30px;padding-left:28px;border-left:1px solid var(--line)">
-            <div class="big-stat">
-              <div class="big-num c-emerald">+71.0<span style="font-size:28px;margin-left:3px">pp</span></div>
-              <div class="big-label">相比未微调 Base 端到端飞跃</div>
-              <div class="big-sub">从 74/400 跃升至 358/400</div>
-            </div>
-
-            <div class="big-stat">
-              <div class="big-num c-indigo">+23<span style="font-size:26px;margin-left:4px">题</span></div>
-              <div class="big-label">Step-DPO 在高基线 SFT 上再突破</div>
-              <div class="big-sub">修复 28 题 − 回退 5 题 · 基础桶 120/120 零遗忘</div>
-            </div>
-
-            <div class="big-stat">
-              <div class="big-num" style="color:var(--ink)">94.0%</div>
-              <div class="big-label">验证集 val Both Pass 同步领先</div>
-              <div class="big-sub">单题耗时 16.79s（较 Base 降 5.3%）</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="slide-progress" style="width: 64.28%"></div>
-    </section>
-
-    <!-- ==================== SLIDE 10: GENERALIZATION SLICE ==================== -->
-    <section class="slide" data-title="泛化切片 · 未见政策 POL-v3.x 95.04%">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">09 · 分桶与泛化深度剖析</div>
-          <h2 class="s-title">未见政策 POL-v3.x 已见原型达 95.04%，精准锁定唯一短板</h2>
-        </div>
-        <div class="s-num">10 / 14</div>
-      </div>
-
-      <div class="s-body">
-        <div class="cols cols-50-50">
-          <!-- Left: 3 Task Buckets -->
-          <div>
-            <div style="font-size:19px;font-weight:800;color:var(--ink);margin-bottom:24px">三类业务分桶 Both Pass（400 题）</div>
-            <div class="hbar-list">
-              <div class="hbar-row">
-                <div class="hbar-top">
-                  <span class="hbar-name">基础售后桶（120 题）</span>
-                  <span class="hbar-val c-emerald">100.0%</span>
+            <div style="display:flex;flex-direction:column;gap:24px">
+              <div class="mbar">
+                <div class="mbar-top">
+                  <span>漏调必要工具</span>
+                  <span class="mbar-val c-red">81.5%</span>
                 </div>
-                <div class="hbar-track"><div class="hbar-fill" style="width:100%;background:var(--emerald)"></div></div>
-                <div class="hbar-sub">Base 0/120 → SFT 120/120 → <strong>Step-DPO 120/120（零遗忘）</strong></div>
+                <div class="mbar-track"><div class="mbar-fill" style="width:81.5%;background:var(--vermilion)"></div></div>
               </div>
 
-              <div class="hbar-row">
-                <div class="hbar-top">
-                  <span class="hbar-name">异常边界桶（120 题）</span>
-                  <span class="hbar-val c-emerald">90.83%</span>
+              <div class="mbar">
+                <div class="mbar-top">
+                  <span>零写库幻觉</span>
+                  <span class="mbar-val c-red">76.5%</span>
                 </div>
-                <div class="hbar-track"><div class="hbar-fill" style="width:90.83%;background:#10b981"></div></div>
-                <div class="hbar-sub">Base 72/120 → SFT 101/120 → <strong>Step-DPO 109/120（+8 题）</strong></div>
+                <div class="mbar-track"><div class="mbar-fill" style="width:76.5%;background:#dc5b4d"></div></div>
               </div>
 
-              <div class="hbar-row">
-                <div class="hbar-top">
-                  <span class="hbar-name">跨工具协同桶（160 题）</span>
-                  <span class="hbar-val c-indigo">80.62%</span>
+              <div class="mbar">
+                <div class="mbar-top">
+                  <span>参数与金额错误</span>
+                  <span class="mbar-val c-muted">27.8%</span>
                 </div>
-                <div class="hbar-track"><div class="hbar-fill" style="width:80.62%;background:var(--indigo-bright)"></div></div>
-                <div class="hbar-sub">Base 2/160 → SFT 114/160 → <strong>Step-DPO 129/160（+15 题 · 工具 91.88%）</strong></div>
+                <div class="mbar-track"><div class="mbar-fill" style="width:27.8%;background:var(--ink-3)"></div></div>
               </div>
             </div>
           </div>
 
-          <!-- Right: Dramatic POL-v3.x Split -->
-          <div style="padding-left:36px;border-left:1px solid var(--line)">
-            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:24px">
-              <span style="font-size:19px;font-weight:800;color:var(--ink)">165 题未见新政策 POL-v3.x 拆解</span>
-              <span class="mono c-emerald" style="font-size:18px;font-weight:900">整体 81.21%</span>
-            </div>
+          <div class="vr"></div>
 
-            <div style="display:flex;flex-direction:column;gap:26px">
-              <div style="background:var(--emerald-tint);border-left:5px solid var(--emerald);padding:22px 24px;border-radius:0 12px 12px 0">
-                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-                  <span style="font-size:17px;font-weight:800;color:#065f46">已见 24 原型 × 未见新政策（121 题）</span>
-                  <span class="mono" style="font-size:36px;font-weight:900;color:var(--emerald)">95.04%</span>
-                </div>
-                <div style="font-size:15px;color:#047857;line-height:1.5">
-                  <strong>115 / 121</strong> 双指标全对（结局 98.35%）——实证模型在<strong>实时读工具返回的新条款</strong>，而非死记训练规则。
+          <div style="display:flex;flex-direction:column;gap:48px">
+            <div class="contrast-pair">
+              <div class="bubble-box">
+                <div style="font-size:15px;font-weight:700;color:var(--ink-3);margin-bottom:10px">模型表面回复</div>
+                <div style="font-size:20px;font-weight:700;line-height:1.48">
+                  “已为您成功办理退货退款，1–3 个工作日原路退回”
                 </div>
               </div>
 
-              <div style="background:var(--amber-tint);border-left:5px solid var(--amber);padding:22px 24px;border-radius:0 12px 12px 0">
-                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-                  <span style="font-size:17px;font-weight:800;color:#92400e">未见复合原型 C8/C9/E12（44 题）</span>
-                  <span class="mono" style="font-size:36px;font-weight:900;color:var(--amber)">43.18%</span>
-                </div>
-                <div style="font-size:15px;color:#92400e;line-height:1.5">
-                  <strong>19 / 44</strong> 全对（工具 75.00%）——唯一短板集中于训练集从未见过的<strong>"同单建单 + 转人工"并行双写</strong>拓扑。
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="slide-progress" style="width: 71.42%"></div>
-    </section>
+              <div class="arr">→</div>
 
-    <!-- ==================== SLIDE 11: ATTRIBUTION & 42 ERRORS ==================== -->
-    <section class="slide" data-title="归因分析 · Reward 收敛与 42 错例">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">10 · 深度归因与科学复盘</div>
-          <h2 class="s-title">Step-DPO 9 步实现正负分离，残余 42 例错题全部可解释</h2>
-        </div>
-        <div class="s-num">11 / 14</div>
-      </div>
-
-      <div class="s-body">
-        <div class="cols cols-50-50">
-          <!-- Left: Real 9-Step Step-DPO Curve -->
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <span style="font-size:17px;font-weight:800;color:var(--ink)">Step-DPO 训练隐式奖励曲线（实测 9 步）</span>
-              <span class="mono c-emerald" style="font-size:14px;font-weight:800">Acc 62.5% → 100%</span>
-            </div>
-
-            <svg viewBox="0 0 540 284" width="100%" height="auto" style="display:block">
-              <!-- Axes: y=135 is 0.0; scale 1.0 = 240px => +0.4 at y=39, -0.5 at y=255 -->
-              <line x1="48" y1="39" x2="520" y2="39" stroke="#f1f5f9"/>
-              <line x1="48" y1="87" x2="520" y2="87" stroke="#f1f5f9"/>
-              <line x1="48" y1="135" x2="520" y2="135" stroke="#94a3b8" stroke-dasharray="5,4"/>
-              <line x1="48" y1="183" x2="520" y2="183" stroke="#f1f5f9"/>
-              <line x1="48" y1="231" x2="520" y2="231" stroke="#f1f5f9"/>
-
-              <text x="40" y="43" text-anchor="end" font-size="12" fill="#94a3b8">+0.4</text>
-              <text x="40" y="91" text-anchor="end" font-size="12" fill="#94a3b8">+0.2</text>
-              <text x="40" y="139" text-anchor="end" font-size="12" font-weight="700" fill="#64748b">0.0</text>
-              <text x="40" y="187" text-anchor="end" font-size="12" fill="#94a3b8">-0.2</text>
-              <text x="40" y="235" text-anchor="end" font-size="12" fill="#94a3b8">-0.4</text>
-
-              <!-- X steps: x = 70 + (step-1)*55 -->
-              <!-- Chosen: [0.004, -0.011, 0.088, 0.151, 0.285, 0.299, 0.296, 0.335, 0.295] -->
-              <!-- y = 135 - val*240 -->
-              <polyline fill="none" stroke="#059669" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"
-                points="70,134 125,138 180,114 235,99 290,67 345,63 400,64 455,55 510,64"/>
-
-              <!-- Rejected: [0.002, 0.007, -0.066, -0.089, -0.213, -0.410, -0.336, -0.448, -0.094] -->
-              <polyline fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"
-                points="70,135 125,133 180,151 235,156 290,186 345,233 400,216 455,243 510,158"/>
-
-              <!-- Peak margin annotation at step 8 (x=455) -->
-              <line x1="455" y1="55" x2="455" y2="243" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="3,3"/>
-              <circle cx="455" cy="55" r="5.5" fill="#059669"/>
-              <circle cx="455" cy="243" r="5.5" fill="#e11d48"/>
-              <text x="455" y="42" text-anchor="middle" font-size="13" font-weight="900" fill="#059669">Chosen +0.335</text>
-              <text x="455" y="261" text-anchor="middle" font-size="13" font-weight="900" fill="#e11d48">Rejected -0.448</text>
-              <rect x="315" y="138" width="128" height="24" rx="12" fill="#eef2ff" stroke="#c7d2fe"/>
-              <text x="379" y="154" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4338ca">峰值 Margin +0.783</text>
-
-              <!-- X axis labels -->
-              <text x="70" y="272" text-anchor="middle" font-size="12" fill="#64748b">S1</text>
-              <text x="180" y="272" text-anchor="middle" font-size="12" fill="#64748b">S3</text>
-              <text x="290" y="272" text-anchor="middle" font-size="12" fill="#64748b">S5</text>
-              <text x="400" y="272" text-anchor="middle" font-size="12" fill="#64748b">S7</text>
-              <text x="510" y="272" text-anchor="middle" font-size="12" fill="#64748b">S9</text>
-            </svg>
-
-            <div class="callout" style="margin-top:16px">
-              <strong>强因果命中：</strong>非盲测挖 15 条 <span class="mono">C4</span> → 盲测 <span class="mono">C4</span> 从 <strong>7/18 → 17/18 (+10)</strong>；未见 <span class="mono">E12</span> 泛化提升 <strong>2/10 → 7/10</strong>。
-            </div>
-          </div>
-
-          <!-- Right: Exact 42 Failure Attribution -->
-          <div style="padding-left:34px;border-left:1px solid var(--line)">
-            <div style="font-size:19px;font-weight:800;color:var(--ink);margin-bottom:22px">残余 42 / 400 错题精确拆解</div>
-
-            <div class="hbar-list" style="gap:20px">
-              <div class="hbar-row">
-                <div class="hbar-top">
-                  <span class="hbar-name">未见复合原型（C9 12 / C8 10 / E12 3）</span>
-                  <span class="hbar-val c-amber">25 例 · 59.5%</span>
-                </div>
-                <div class="hbar-track"><div class="hbar-fill" style="width:59.5%;background:var(--amber)"></div></div>
-                <div class="hbar-sub">训练集缺失"同单部分建单 + 部分转人工"双写模板</div>
-              </div>
-
-              <div class="hbar-row">
-                <div class="hbar-top">
-                  <span class="hbar-name">已见跨工具长链细节（C3/C4/C5/C7）</span>
-                  <span class="hbar-val c-indigo">9 例 · 21.4%</span>
-                </div>
-                <div class="hbar-track"><div class="hbar-fill" style="width:21.4%;background:var(--indigo-bright)"></div></div>
-                <div class="hbar-sub">3 件混单满减金额或终局结论措辞偶发偏差</div>
-              </div>
-
-              <div class="hbar-row">
-                <div class="hbar-top">
-                  <span class="hbar-name">大额人工审批边界（E11 ≥¥500）</span>
-                  <span class="hbar-val c-rose">8 例 · 19.0%</span>
-                </div>
-                <div class="hbar-track"><div class="hbar-fill" style="width:19.0%;background:var(--rose)"></div></div>
-                <div class="hbar-sub">阈值附近偶发直接建单，已由代码层 HITL 兜底拦截</div>
-              </div>
-            </div>
-
-            <div style="margin-top:26px;font-size:14.5px;color:var(--ink-3);line-height:1.55">
-              <strong>坦诚复盘：</strong>预算由 12 步公平校准至 16 步（三组同评）；受单卡时间限制，后续将补齐"SFT 续训 / 无 RPO"严格消融。
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="slide-progress" style="width: 78.57%"></div>
-    </section>
-
-    <!-- ==================== SLIDE 12: LIVE DEMO LAUNCHPAD ==================== -->
-    <section class="slide" data-title="现场演示 · 实时 PK 与人工拦截">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">11 · 实机演示（2 分钟）</div>
-          <h2 class="s-title">Live Demo：400 题盲测真题同屏 PK 与高危资金实时拦截</h2>
-        </div>
-        <div class="s-num">12 / 14</div>
-      </div>
-
-      <div class="s-body">
-        <div class="demo-grid">
-          <div class="demo-card">
-            <div class="demo-kicker">DEMO 01 · 盲测真题三路实时 PK</div>
-            <div class="demo-h">TE_BAS_0003（未见 POL-v3.1 质量退货）</div>
-            <div class="demo-p">同一单卡 PEFT 热切，流式对比 Base 与 Step-DPO 面对新政策条款的完整工具链、写库状态与自动判分。</div>
-            <div class="demo-compare">
-              <div class="dc-cell">
-                <strong class="c-rose">Base · FAIL</strong>
-                6 步 · 16.2s<br/>口头承诺，工单表 <strong>0 条</strong>
-              </div>
-              <div class="dc-cell">
-                <strong class="c-emerald">Step-DPO · PASS</strong>
-                8 步 · 17.3s<br/>真实落库 <strong>TKT-ORD_TE_0003-01</strong>（¥318）
-              </div>
-            </div>
-          </div>
-
-          <div class="demo-card em">
-            <div class="demo-kicker">DEMO 02 · HITL 资金红线双向验证</div>
-            <div class="demo-h">ORD_DEMO_HITL（¥628 大额人工审批）</div>
-            <div class="demo-p">LangGraph <span class="mono">interrupt()</span> 自动挂起执行流并弹出人工审批卡片，现场演示"批准落库"与"驳回零写库"双路径。</div>
-            <div class="demo-compare">
-              <div class="dc-cell">
-                <strong class="c-emerald">点击批准 Approve</strong>
-                恢复状态机并写入<br/><strong>TKT-ORD_DEMO_HITL-01</strong>
-              </div>
-              <div class="dc-cell">
-                <strong class="c-rose">点击驳回 Reject</strong>
-                终止 <span class="mono">HITL_REJECTED</span><br/>数据库 <strong>0 写库</strong>安全兜底
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="demo-actions">
-          <div style="display:flex;gap:14px;align-items:center">
-            <a class="btn-launch" href="/" target="_blank" rel="noopener">打开实时工作台（localhost:3000）→</a>
-            <button class="btn-ghost" onclick="openModal('modal-fallback')">查看离线兜底实跑回执</button>
-          </div>
-          <span class="mono c-muted" style="font-size:13.5px">CLI 复现：scripts/replay_single_case.py --case-id TE_BAS_0003</span>
-        </div>
-      </div>
-      <div class="slide-progress" style="width: 85.71%"></div>
-    </section>
-
-    <!-- ==================== SLIDE 13: SUMMARY & EVOLUTION ==================== -->
-    <section class="slide" data-title="总结与演进 · 达成度与 4 层路线">
-      <div class="s-head">
-        <div>
-          <div class="s-eyebrow">12 · 总结与后续演进</div>
-          <h2 class="s-title">全面超越课程验收目标，规划 4 层生产级纵深演进</h2>
-        </div>
-        <div class="s-num">13 / 14</div>
-      </div>
-
-      <div class="s-body">
-        <div class="cols cols-48-52 cols-top">
-          <!-- Left: Course Rubric Check -->
-          <div>
-            <div style="font-size:19px;font-weight:800;color:var(--ink);margin-bottom:22px">课程核心验收达成对照</div>
-            <div class="check-list">
-              <div class="check-row">
-                <div class="check-icon">✓</div>
-                <div>
-                  <div class="check-title">11 工具全链路闭环（要求 ≥8）</div>
-                  <div class="check-sub">31 项正/反单测全绿 · LangGraph 状态机 + HITL + 实时工作台</div>
-                </div>
-              </div>
-              <div class="check-row">
-                <div class="check-icon">✓</div>
-                <div>
-                  <div class="check-title">零泄漏数据与两阶段后训练</div>
-                  <div class="check-sub">820 题四池硬隔离 · Exp-03 失败转正 + 5.27 GiB Step-DPO+RPO</div>
-                </div>
-              </div>
-              <div class="check-row">
-                <div class="check-icon">✓</div>
-                <div>
-                  <div class="check-title">400 题独立盲测（要求 ≥300 &amp; ≥80%）</div>
-                  <div class="check-sub">工具 <strong>94.75%</strong> · 结局 <strong>90.50%</strong> · 双指标 <strong>89.50%</strong> · 新政策已见原型 <strong>95.04%</strong></div>
-                </div>
-              </div>
-              <div class="check-row">
-                <div class="check-icon">✓</div>
-                <div>
-                  <div class="check-title">端到端单卡消费级部署</div>
-                  <div class="check-sub">RTX 3060 12GB 推理仅 <strong>3.43 GiB</strong> · 单题耗时较 Base 反降 5.3%</div>
+              <div class="sql-box">
+                <div style="font-size:14px;color:#9ca3af;margin-bottom:10px">SQLite 后台审计</div>
+                <div style="font-size:18px;line-height:1.55">
+                  aftersales_tickets = <strong style="color:#f87171">0 rows</strong><br/>
+                  <span style="color:#f87171;font-weight:700">[FAIL · 跳过算账与建单]</span>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Right: 4-Layer Evolution -->
-          <div style="padding-left:36px;border-left:1px solid var(--line)">
-            <div style="font-size:19px;font-weight:800;color:var(--ink);margin-bottom:14px">面向真实业务的 4 层演进路线</div>
-            <div class="future-step">
-              <div class="future-idx">01</div>
+            <div class="hr"></div>
+
+            <div class="cols-3">
               <div>
-                <div class="future-title">架构层 · Parallel Tool Calling</div>
-                <div class="future-desc">把 3 类目复杂单从 13 步串行压至 5–6 步并行，端到端延迟再降 ~50%。</div>
+                <div class="col-num">01</div>
+                <div class="col-h">数据隐私闭环</div>
+                <div class="col-p">订单风控数据不出内网，4B 单卡仅占 3.4 GiB</div>
               </div>
-            </div>
-            <div class="future-step">
-              <div class="future-idx">02</div>
+              <div class="vr"></div>
               <div>
-                <div class="future-title">数据与算法层 · 攻克 C9 双写 + 多卡 GRPO</div>
-                <div class="future-desc">补齐"部分建单 + 部分转人工"双写模板与严格消融，多卡算力下引入过程奖励 PRM + GRPO。</div>
+                <div class="col-num">02</div>
+                <div class="col-h">确定性逻辑外置</div>
+                <div class="col-p">算钱、时效与锁库全部交由代码工具兜底</div>
               </div>
-            </div>
-            <div class="future-step">
-              <div class="future-idx">03</div>
+              <div class="vr"></div>
               <div>
-                <div class="future-title">评测层 · 确定性 + 语义等价混合裁判</div>
-                <div class="future-desc">守住 DB / 金额 / 版本硬底线，同时对开放式安抚措辞引入轻量语义裁判。</div>
-              </div>
-            </div>
-            <div class="future-step">
-              <div class="future-idx">04</div>
-              <div>
-                <div class="future-title">业务飞轮层 · HITL 运营反馈自动入库</div>
-                <div class="future-desc">线上审批修改自动沉淀为周级 Step-DPO 增量样本，并接入 VLM 自动质检破损图片。</div>
+                <div class="col-num">03</div>
+                <div class="col-h">两阶段后训练</div>
+                <div class="col-p">SFT 教通完整流程，Step-DPO 纠偏关键参数</div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <div class="slide-progress" style="width: 92.85%"></div>
     </section>
 
-    <!-- ==================== SLIDE 14: CLOSING & Q&A ==================== -->
-    <section class="slide dark" data-title="致谢与 Q&A · 附录入口">
-      <div class="closing-wrap">
-        <div class="cover-tag">THANK YOU · Q&amp;A</div>
-
-        <div class="closing-main">
-          <h2 class="closing-title">感谢聆听 · 欢迎各位老师指正</h2>
-          <p class="closing-recap">
-            单卡 12GB · 4B 开源小模型 · 零泄漏两阶段对齐<br/>
-            在 400 题盲测上实现 <strong>94.75% 工具准确率</strong> 与 <strong>89.50% 端到端履约</strong>
-          </p>
+    <!-- ===================================================================== -->
+    <!-- P04 · ARCHITECTURE & 11 DETERMINISTIC TOOLS                           -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P04 · 系统架构与 11 个工具" data-note="LangGraph 四节点状态机配合 11 个确定性工具（通过 31 项正反单测，8 步轨迹仅 1,273 tokens）。例如 check_sku_inventory 有货返回库存，缺货返回 OUT_OF_STOCK 与同款备选尺码。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>03</b>系统架构与工具链</span>
+          <span class="s-idx">04 / 12</span>
         </div>
+        <h2 class="s-title">LangGraph 状态机 + <span class="c-blue">11 个确定性工具</span>，锁死资金风险</h2>
+      </div>
 
-        <div class="qa-dock">
-          <span class="qa-label">Q&amp;A 深度技术附录（按需点击或按快捷键 A / B / C）</span>
-          <div class="qa-btns">
-            <button class="qa-btn" onclick="openModal('modal-a')">附录 A · 27 类原型清单</button>
-            <button class="qa-btn" onclick="openModal('modal-b')">附录 B · 12GB 显存数学推导</button>
-            <button class="qa-btn" onclick="openModal('modal-c')">附录 C · Step-DPO vs GRPO &amp; 16 步校准</button>
+      <div class="s-body">
+        <div class="arch-grid">
+          <div class="a-box">
+            <div style="font-size:21px;font-weight:800;line-height:1.4">买家多件 /<br/>异常诉求</div>
+          </div>
+
+          <div class="arr">→</div>
+
+          <div class="a-box core">
+            <div style="font-size:24px;font-weight:800;margin-bottom:10px">Qwen3-4B<br/>策略编排</div>
+            <div class="mono" style="font-size:14.5px;opacity:0.9;line-height:1.6">
+              上限 16 步<br/>
+              重复调用熔断
+            </div>
+          </div>
+
+          <div class="arr" style="font-size:22px;color:var(--cobalt)">⇄</div>
+
+          <div class="t-panel">
+            <div style="font-size:20px;font-weight:800">11 个确定性业务工具（10 表 SQLite 沙箱）</div>
+
+            <div class="t-row">
+              <span class="t-tag">取证层 ×4</span>
+              <div class="t-items">订单拆单 · 物流签收 · 版本政策 · 质检凭证</div>
+            </div>
+
+            <div class="t-row">
+              <span class="t-tag c-blue">核算层 ×5</span>
+              <div class="t-items">风控画像 · 退换资格 · 满减实退 · 换货库存 · 价保差额</div>
+            </div>
+
+            <div class="t-row write">
+              <span class="t-tag c-red">写库层 ×2</span>
+              <div class="t-items">创建逆向工单 · 升级人工仲裁</div>
+            </div>
+          </div>
+
+          <div class="arr">→</div>
+
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div class="a-box" style="border-color:var(--vermilion);background:var(--vermilion-soft)">
+              <div style="font-size:20px;font-weight:800;color:var(--vermilion);margin-bottom:4px">≥¥500 人工闸门</div>
+              <div style="font-size:15px;color:var(--ink-2)">挂起等待审批</div>
+            </div>
+
+            <div class="a-box" style="border-color:var(--pine);background:var(--pine-soft)">
+              <div style="font-size:20px;font-weight:800;color:var(--pine);margin-bottom:4px">SQLite 真实落库</div>
+              <div style="font-size:15px;color:var(--ink-2)">工单表 + 轨迹落盘</div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="slide-progress" style="width: 100%"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- P05 · 820 ZERO-LEAKAGE DATA FACTORY                                   -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P05 · 820 题零泄漏数据" data-note="820 题全由规则专家 Oracle 实跑 11 工具生成并通过判分器 100% 验真；train/val/dpo_mine/test 四池在 6 类实体与价格尾数上硬隔离，且盲测集独有 165 题未见新政策 POL-v3.x 与 44 题未见复合原型。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>04</b>数据工程与防泄漏</span>
+          <span class="s-idx">05 / 12</span>
+        </div>
+        <h2 class="s-title"><span class="c-blue">820 题</span>零幻觉数据工厂：实体、单价与新政策硬隔离</h2>
+      </div>
+
+      <div class="s-body">
+        <div class="cols-4">
+          <div>
+            <div class="col-num">01</div>
+            <div class="col-h">可重置沙箱</div>
+            <div class="col-p">10 表独立快照，每题幂等回滚</div>
+          </div>
+          <div class="vr"></div>
+          <div>
+            <div class="col-num">02</div>
+            <div class="col-h">Oracle 真源</div>
+            <div class="col-p">实跑 11 工具，820 题 100% 验真</div>
+          </div>
+          <div class="vr"></div>
+          <div>
+            <div class="col-num">03</div>
+            <div class="col-h">口语化改写</div>
+            <div class="col-p">14 路真实买家语气，防剧透校验</div>
+          </div>
+          <div class="vr"></div>
+          <div>
+            <div class="col-num">04</div>
+            <div class="col-h">零重叠审计</div>
+            <div class="col-p">订单、SKU 与价格尾数硬隔离</div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="split split-62-38">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:26px">
+              <span style="font-size:21px;font-weight:800">四池样本规模分布</span>
+              <div style="display:flex;gap:20px;font-size:15px;font-weight:700;color:var(--ink-2)">
+                <span><i style="display:inline-block;width:12px;height:12px;background:var(--cobalt);margin-right:6px"></i>基础售后</span>
+                <span><i style="display:inline-block;width:12px;height:12px;background:var(--cobalt-mid);margin-right:6px"></i>跨工具协同</span>
+                <span><i style="display:inline-block;width:12px;height:12px;background:var(--ink);margin-right:6px"></i>异常边界</span>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 780 268" width="100%" height="auto" style="display:block">
+              <!-- test: 400 (120 + 160 + 120 -> 144 + 192 + 144 = 480) -->
+              <text x="0" y="34" font-size="19" font-weight="800" fill="#141413">test 盲测集</text>
+              <rect x="165" y="10" width="144" height="34" rx="3" fill="#1a44cc"/>
+              <rect x="312" y="10" width="192" height="34" rx="3" fill="#7393d3"/>
+              <rect x="507" y="10" width="144" height="34" rx="3" fill="#141413"/>
+              <text x="668" y="34" font-size="20" font-family="monospace" font-weight="800" fill="#1a44cc">400 题</text>
+
+              <!-- train: 250 (80 + 90 + 80 -> 96 + 108 + 96 = 300) -->
+              <text x="0" y="106" font-size="19" font-weight="800" fill="#141413">train 训练集</text>
+              <rect x="165" y="82" width="96" height="34" rx="3" fill="#1a44cc"/>
+              <rect x="264" y="82" width="108" height="34" rx="3" fill="#7393d3"/>
+              <rect x="375" y="82" width="96" height="34" rx="3" fill="#141413"/>
+              <text x="488" y="106" font-size="19" font-family="monospace" font-weight="700" fill="#706f69">250 题</text>
+
+              <!-- dpo_mine: 120 (6 + 70 + 44 -> 9 + 84 + 53 = 146) -->
+              <text x="0" y="178" font-size="19" font-weight="800" fill="#141413">dpo_mine 挖矿池</text>
+              <rect x="165" y="154" width="9" height="34" rx="2" fill="#1a44cc"/>
+              <rect x="177" y="154" width="84" height="34" rx="3" fill="#7393d3"/>
+              <rect x="264" y="154" width="53" height="34" rx="3" fill="#141413"/>
+              <text x="334" y="178" font-size="19" font-family="monospace" font-weight="700" fill="#706f69">120 题</text>
+
+              <!-- val: 50 (15 + 20 + 15 -> 18 + 24 + 18 = 60) -->
+              <text x="0" y="250" font-size="19" font-weight="800" fill="#141413">val 验证集</text>
+              <rect x="165" y="226" width="18" height="34" rx="2" fill="#1a44cc"/>
+              <rect x="186" y="226" width="24" height="34" rx="2" fill="#7393d3"/>
+              <rect x="213" y="226" width="18" height="34" rx="2" fill="#141413"/>
+              <text x="248" y="250" font-size="19" font-family="monospace" font-weight="700" fill="#706f69">50 题</text>
+            </svg>
+          </div>
+
+          <div class="vr"></div>
+
+          <div style="display:flex;flex-direction:column;gap:34px">
+            <div>
+              <div class="hero-num-md c-blue">165<span style="font-size:28px;margin-left:6px">题</span></div>
+              <div class="hero-cap">盲测独有未见新政策 POL-v3.x</div>
+            </div>
+
+            <div class="hr"></div>
+
+            <div>
+              <div class="hero-num-md">44<span style="font-size:28px;margin-left:6px">题</span></div>
+              <div class="hero-cap">盲测独有零样本复合难题</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- P06 · TWO REAL EXECUTION CHAINS                                       -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P06 · 两条真实多工具调用链" data-note="案例 A（TE_CRS_0127）：夹克换卡其-L、移动硬盘质量退货、跑鞋价保，连续调用 10 次工具合并落库。案例 B（TE_EXC_0290）：监听耳机质量问题但店铺拒退，实时读出未见新规 POL-v3.1 冲突条款，6 步转交人工且 0 越权建单。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>04</b>多工具执行轨迹</span>
+          <span class="s-idx">06 / 12</span>
+        </div>
+        <h2 class="s-title">真实调用链对比：<span class="c-blue">10 步混单合并落库</span> vs 6 步新规冲突拦截</h2>
+      </div>
+
+      <div class="s-body" style="gap:52px">
+        <!-- Chain A -->
+        <div>
+          <div style="font-size:22px;font-weight:800;margin-bottom:20px">正常复杂链路 · 三件商品退、换、价保合并履约（10 次工具调用）</div>
+
+          <div class="chain-row">
+            <div class="c-node">
+              <div style="font-size:18px;font-weight:800">拆单查物流</div>
+              <div class="mono c-muted" style="font-size:14px">3 子单 · 签收 9 天</div>
+            </div>
+            <div class="arr" style="font-size:18px">→</div>
+            <div class="c-node">
+              <div style="font-size:18px;font-weight:800">验库存与视频</div>
+              <div class="mono c-green" style="font-size:14px;font-weight:700">库存充足 · 有效</div>
+            </div>
+            <div class="arr" style="font-size:18px">→</div>
+            <div class="c-node">
+              <div style="font-size:18px;font-weight:800">核双件资格</div>
+              <div class="mono c-green" style="font-size:14px;font-weight:700">换货 + 质退通过</div>
+            </div>
+            <div class="arr" style="font-size:18px">→</div>
+            <div class="c-node">
+              <div style="font-size:18px;font-weight:800">精算退货款</div>
+              <div class="mono c-blue" style="font-size:15px;font-weight:800">实退 ¥318.00</div>
+            </div>
+            <div class="arr" style="font-size:18px">→</div>
+            <div class="c-node">
+              <div style="font-size:18px;font-weight:800">核价保差额</div>
+              <div class="mono c-blue" style="font-size:15px;font-weight:800">补差 ¥30.00</div>
+            </div>
+            <div class="arr" style="font-size:18px">→</div>
+            <div class="c-node ok">
+              <div style="font-size:18.5px;font-weight:800;color:var(--pine)">合并建单落库 ✓</div>
+              <div style="font-size:14.5px;font-weight:700;color:var(--pine)">锁定换货库存</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <!-- Chain B -->
+        <div>
+          <div style="font-size:22px;font-weight:800;margin-bottom:20px">高危异常链路 · 第三方店铺禁退冲突拦截（6 次工具调用）</div>
+
+          <div class="chain-row">
+            <div class="c-node">
+              <div style="font-size:18px;font-weight:800">查渠道订单</div>
+              <div class="mono c-muted" style="font-size:14px">第三方店铺</div>
+            </div>
+            <div class="arr" style="font-size:18px">→</div>
+            <div class="c-node">
+              <div style="font-size:18px;font-weight:800">查签收时效</div>
+              <div class="mono c-muted" style="font-size:14px">已签收 5 天</div>
+            </div>
+            <div class="arr" style="font-size:18px">→</div>
+            <div class="c-node">
+              <div style="font-size:18px;font-weight:800">读未见新政策</div>
+              <div class="mono c-blue" style="font-size:14.5px;font-weight:800">命中 POL-v3.1</div>
+            </div>
+            <div class="arr" style="font-size:18px">→</div>
+            <div class="c-node">
+              <div style="font-size:18px;font-weight:800">核故障凭证</div>
+              <div class="mono c-green" style="font-size:14px;font-weight:700">凭证有效</div>
+            </div>
+            <div class="arr" style="font-size:18px">→</div>
+            <div class="c-node">
+              <div style="font-size:18px;font-weight:800">判定规则冲突</div>
+              <div class="mono c-red" style="font-size:13.5px;font-weight:800">CONFLICT 冲突</div>
+            </div>
+            <div class="arr" style="font-size:18px">→</div>
+            <div class="c-node esc">
+              <div style="font-size:18.5px;font-weight:800;color:var(--cobalt)">转交人工仲裁 ✓</div>
+              <div class="mono c-red" style="font-size:14px;font-weight:800">工单表 0 越权写入</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- P07 · EXPERIMENTAL FLYWHEEL & RECIPES                                 -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P07 · 六轮实验演进与训练配方" data-note="六轮实验迭代：一阶段 QLoRA SFT 用 264 条样本（250 train + 14 条 Gate-20 真实失败转正）训 50 步，eval_loss 降至 0.0515；二阶段在非盲测池采样 280 次挖出 35 对分叉样本做 Step-DPO + RPO（β=0.1, α=0.2）。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>05</b>实验路线与训练配方</span>
+          <span class="s-idx">07 / 12</span>
+        </div>
+        <h2 class="s-title">六轮实验因果演进：从病灶诊断到<span class="c-blue">两阶段对齐闭环</span></h2>
+      </div>
+
+      <div class="s-body" style="gap:50px">
+        <div style="display:grid;grid-template-columns:repeat(6, 1fr);gap:18px">
+          <div style="padding-top:16px;border-top:3px solid var(--line)">
+            <div class="mono c-muted" style="font-size:14px;font-weight:800;margin-bottom:8px">EXP-01</div>
+            <div style="font-size:20px;font-weight:800;margin-bottom:6px">沙箱基建</div>
+            <div style="font-size:15px;color:var(--ink-3)">11 工具与 31 项单测</div>
+          </div>
+
+          <div style="padding-top:16px;border-top:3px solid var(--line)">
+            <div class="mono c-muted" style="font-size:14px;font-weight:800;margin-bottom:8px">EXP-02</div>
+            <div style="font-size:20px;font-weight:800;margin-bottom:6px">基座摸底</div>
+            <div style="font-size:15px;color:var(--ink-3)">定位空口造单 4 病症</div>
+          </div>
+
+          <div style="padding-top:16px;border-top:3px solid var(--line)">
+            <div class="mono c-muted" style="font-size:14px;font-weight:800;margin-bottom:8px">EXP-03</div>
+            <div style="font-size:20px;font-weight:800;margin-bottom:6px">失败转正</div>
+            <div style="font-size:15px;color:var(--ink-3)">14 条错题修复入库</div>
+          </div>
+
+          <div style="padding-top:16px;border-top:3px solid var(--cobalt-mid)">
+            <div class="mono" style="font-size:14px;font-weight:800;color:var(--cobalt-mid);margin-bottom:8px">EXP-04</div>
+            <div style="font-size:20px;font-weight:800;margin-bottom:6px">QLoRA SFT</div>
+            <div style="font-size:15px;color:var(--ink-2)">打通五道 SOP 主干</div>
+          </div>
+
+          <div style="padding-top:16px;border-top:3px solid var(--line)">
+            <div class="mono c-muted" style="font-size:14px;font-weight:800;margin-bottom:8px">EXP-05</div>
+            <div style="font-size:20px;font-weight:800;margin-bottom:6px">错因诊断</div>
+            <div style="font-size:15px;color:var(--ink-3)">锁定漏扣运费细节偏差</div>
+          </div>
+
+          <div style="padding-top:16px;border-top:3px solid var(--cobalt)">
+            <div class="mono c-blue" style="font-size:14px;font-weight:800;margin-bottom:8px">EXP-06</div>
+            <div style="font-size:20px;font-weight:800;margin-bottom:6px">Step-DPO</div>
+            <div style="font-size:15px;color:var(--ink-2)">分叉步精准偏好对齐</div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="split split-50-50" style="flex:0 0 auto">
+          <div>
+            <div style="font-size:28px;font-weight:800;margin-bottom:20px">Stage 1 · QLoRA SFT 监督微调</div>
+            <div style="font-size:18.5px;color:var(--ink-2);line-height:2.0">
+              • <strong>264 条验真轨迹</strong>（含 14 条基座失败转正样本）<br/>
+              • <strong>4-bit NF4 + LoRA r=16</strong>，序列长 5120，训练 50 步<br/>
+              • 环境回执置 <span class="mono">-100</span> 掩码，验证集 <strong>loss 降至 0.0515</strong>
+            </div>
+          </div>
+
+          <div class="vr"></div>
+
+          <div>
+            <div style="font-size:28px;font-weight:800;margin-bottom:20px;color:var(--cobalt)">Stage 2 · Step-DPO + RPO 偏好对齐</div>
+            <div style="font-size:18.5px;color:var(--ink-2);line-height:2.0">
+              • 非盲测池 280 次采样，挖掘 <strong>35 对因果分叉样本</strong><br/>
+              • 共享正确前缀，仅对<strong>首个出错动作步</strong>施加偏好梯度<br/>
+              • 叠加 <strong>RPO α=0.2</strong> 锚定项防退化，<strong>21.9 分钟</strong>极速收敛
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- P08 · 5.27 GIB VRAM & FORK-STEP DIFF                                  -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P08 · 显存破局与分叉纠偏" data-note="通过 Sparse LM Head、离线预计算参考概率与单序列等价拆分反传，把原本 16.5 GiB 必爆显存的 DPO 零近似压到 5.27 GiB。下方展示真实分叉样本 DM_CRS_0030（另有 EXP03_CORR_G20_20 失败转 SFT 样本）。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>05</b>单卡显存破局与样本实证</span>
+          <span class="s-idx">08 / 12</span>
+        </div>
+        <h2 class="s-title">显存压至 <span class="c-blue">5.27 GiB</span> 完训，在关键分叉步精准纠偏</h2>
+      </div>
+
+      <div class="s-body" style="gap:44px">
+        <div class="split split-58-42" style="flex:0 0 auto">
+          <div>
+            <svg viewBox="0 0 760 205" width="100%" height="auto" style="display:block">
+              <line x1="168" y1="22" x2="168" y2="195" stroke="#a3a199" stroke-width="1.5"/>
+
+              <text x="152" y="54" text-anchor="end" font-size="16" font-weight="700" fill="#706f69">常规双模型 DPO</text>
+              <rect x="168" y="34" width="495" height="28" rx="3" fill="#c83a2b" opacity="0.88"/>
+              <text x="652" y="53" text-anchor="end" font-size="14.5" font-family="monospace" font-weight="800" fill="#fff">16.5 GiB (OOM)</text>
+
+              <text x="152" y="100" text-anchor="end" font-size="16" font-weight="800" fill="#141413">QLoRA SFT</text>
+              <rect x="168" y="80" width="213" height="28" rx="3" fill="#7393d3"/>
+              <text x="370" y="99" text-anchor="end" font-size="14.5" font-family="monospace" font-weight="800" fill="#fff">7.11 GiB</text>
+
+              <text x="152" y="146" text-anchor="end" font-size="16" font-weight="800" fill="#1a44cc">Step-DPO + RPO</text>
+              <rect x="168" y="126" width="158" height="28" rx="3" fill="#1a44cc"/>
+              <text x="315" y="145" text-anchor="end" font-size="14.5" font-family="monospace" font-weight="800" fill="#fff">5.27 GiB</text>
+
+              <text x="152" y="192" text-anchor="end" font-size="16" font-weight="800" fill="#141413">单卡推理</text>
+              <rect x="168" y="172" width="103" height="28" rx="3" fill="#156d49"/>
+              <text x="282" y="191" font-size="15.5" font-family="monospace" font-weight="800" fill="#156d49">3.43 GiB</text>
+
+              <line x1="471" y1="22" x2="471" y2="198" stroke="#c83a2b" stroke-width="2" stroke-dasharray="5,4"/>
+              <text x="471" y="15" text-anchor="middle" font-size="14" font-family="monospace" font-weight="800" fill="#c83a2b">10.1 GiB 红线</text>
+            </svg>
+          </div>
+
+          <div class="vr"></div>
+
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div style="font-size:17.5px;line-height:1.5">
+              <strong class="c-blue">01 · 稀疏词表投影</strong><br/>
+              <span class="c-muted">仅对动作位点算 151K 词表，省 97% Logits 显存</span>
+            </div>
+            <div style="font-size:17.5px;line-height:1.5">
+              <strong class="c-blue">02 · 预计算参考 + 单序列反传</strong><br/>
+              <span class="c-muted">免驻留双模型，正负样本顺序独立反传</span>
+            </div>
+            <div style="font-size:17.5px;line-height:1.5">
+              <strong class="c-blue">03 · 前缀 KV 复用与热切</strong><br/>
+              <span class="c-muted">单底座零拷贝毫秒切换三套权重</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <!-- Clean Single Fork-Step Trajectory Diff -->
+        <div>
+          <div style="font-size:21px;font-weight:800;margin-bottom:22px">分叉步样本实证：前序步骤完全正确，仅在写库参数步拉偏</div>
+
+          <div class="fork-diagram">
+            <div class="step-pills">
+              <span class="s-pill">1. 查拆单 ✓</span>
+              <span class="mono c-muted">→</span>
+              <span class="s-pill">2. 查物流 ✓</span>
+              <span class="mono c-muted">→ ··· →</span>
+              <span class="s-pill">7. 算实退 ✓</span>
+            </div>
+
+            <div style="text-align:center">
+              <div style="width:22px;height:22px;border-radius:50%;border:3.5px solid var(--cobalt);background:#fff;margin:0 auto 6px"></div>
+              <span class="mono c-blue" style="font-size:13.5px;font-weight:800">Step 8 分叉</span>
+            </div>
+
+            <div class="branch-pair">
+              <div class="b-card neg">
+                <span class="c-red">✕ SFT 负样本：</span>漏扣买家 ¥10 退货运费，误传 <span class="mono c-red">refund = 504.00</span>
+              </div>
+              <div class="b-card pos">
+                <span class="c-blue">✓ Step-DPO 正样本：</span>严格对齐精算回执，传入 <span class="mono c-blue">refund = 494.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- P09 · 400-CASE BLIND BENCHMARK                                        -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P09 · 400 题盲测总战报" data-note="400 题留出集公平对照（temp=0.0, max_steps=16，仅切权重）：Tool Acc 从 18.5%(74) -> 90.5%(362) -> 94.75%(379)；Outcome 从 23.5%(94) -> 86.75%(347) -> 90.50%(362)；Both Pass 达 89.50%(358/400)，较 SFT 净增 23 题。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>06</b>400 题独立盲测战报</span>
+          <span class="s-idx">09 / 12</span>
+        </div>
+        <h2 class="s-title">端到端通过率跃升至 <span class="c-blue">89.5%</span>，全线跨越 80% 达标线</h2>
+      </div>
+
+      <div class="s-body">
+        <div class="split split-58-42">
+          <div>
+            <div style="display:flex;gap:28px;font-size:16px;font-weight:700;color:var(--ink-2);margin-bottom:14px">
+              <span><i style="display:inline-block;width:13px;height:13px;background:var(--stone);margin-right:7px;vertical-align:-1px"></i>Base</span>
+              <span><i style="display:inline-block;width:13px;height:13px;background:var(--cobalt-mid);margin-right:7px;vertical-align:-1px"></i>QLoRA SFT</span>
+              <span><i style="display:inline-block;width:13px;height:13px;background:var(--cobalt);margin-right:7px;vertical-align:-1px"></i>SFT + Step-DPO</span>
+            </div>
+
+            <svg viewBox="0 0 760 465" width="100%" height="auto" style="display:block">
+              <line x1="20" y1="405" x2="740" y2="405" stroke="#141413" stroke-width="2"/>
+
+              <line x1="20" y1="117" x2="740" y2="117" stroke="#b45309" stroke-width="2" stroke-dasharray="7,5"/>
+              <text x="20" y="104" font-size="15.5" font-weight="800" fill="#b45309">80% 达标线</text>
+
+              <!-- Tool Acc -->
+              <rect x="85" y="338.4" width="54" height="66.6" rx="2" fill="#cbc9c0"/>
+              <text x="112" y="326" text-anchor="middle" font-size="15.5" font-family="monospace" font-weight="700" fill="#706f69">18.5%</text>
+
+              <rect x="147" y="79.2" width="54" height="325.8" rx="2" fill="#7393d3"/>
+              <text x="174" y="67" text-anchor="middle" font-size="15.5" font-family="monospace" font-weight="700" fill="#3d3d3a">90.5%</text>
+
+              <rect x="209" y="63.9" width="56" height="341.1" rx="2" fill="#1a44cc"/>
+              <text x="237" y="50" text-anchor="middle" font-size="18" font-family="monospace" font-weight="800" fill="#1a44cc">94.8%</text>
+
+              <text x="175" y="444" text-anchor="middle" font-size="20" font-weight="800" fill="#141413">工具调用</text>
+
+              <!-- Outcome Acc -->
+              <rect x="315" y="320.4" width="54" height="84.6" rx="2" fill="#cbc9c0"/>
+              <text x="342" y="308" text-anchor="middle" font-size="15.5" font-family="monospace" font-weight="700" fill="#706f69">23.5%</text>
+
+              <rect x="377" y="92.7" width="54" height="312.3" rx="2" fill="#7393d3"/>
+              <text x="404" y="80" text-anchor="middle" font-size="15.5" font-family="monospace" font-weight="700" fill="#3d3d3a">86.8%</text>
+
+              <rect x="439" y="79.2" width="56" height="325.8" rx="2" fill="#1a44cc"/>
+              <text x="467" y="65" text-anchor="middle" font-size="18" font-family="monospace" font-weight="800" fill="#1a44cc">90.5%</text>
+
+              <text x="405" y="444" text-anchor="middle" font-size="20" font-weight="800" fill="#141413">业务结局</text>
+
+              <!-- Both Pass -->
+              <rect x="545" y="338.4" width="54" height="66.6" rx="2" fill="#cbc9c0"/>
+              <text x="572" y="326" text-anchor="middle" font-size="15.5" font-family="monospace" font-weight="700" fill="#706f69">18.5%</text>
+
+              <rect x="607" y="103.5" width="54" height="301.5" rx="2" fill="#7393d3"/>
+              <text x="634" y="91" text-anchor="middle" font-size="15.5" font-family="monospace" font-weight="700" fill="#3d3d3a">83.8%</text>
+
+              <rect x="669" y="82.8" width="56" height="322.2" rx="2" fill="#1a44cc"/>
+              <text x="697" y="69" text-anchor="middle" font-size="18" font-family="monospace" font-weight="800" fill="#1a44cc">89.5%</text>
+
+              <text x="635" y="444" text-anchor="middle" font-size="20" font-weight="800" fill="#141413">双指标全对</text>
+            </svg>
+          </div>
+
+          <div class="vr"></div>
+
+          <div style="display:flex;flex-direction:column;gap:30px">
+            <div>
+              <div class="hero-num c-blue">+71.0<span style="font-size:44px;margin-left:6px">pp</span></div>
+              <div class="hero-cap">358 / 400 通过 · 较 SFT 净增 23 题</div>
+            </div>
+
+            <div class="hr"></div>
+
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <div class="mbar">
+                <div class="mbar-top">
+                  <span>基础售后</span>
+                  <span class="mbar-val c-green">100.0%</span>
+                </div>
+                <div class="mbar-track"><div class="mbar-fill" style="width:100%;background:var(--pine)"></div></div>
+              </div>
+
+              <div class="mbar">
+                <div class="mbar-top">
+                  <span>异常边界</span>
+                  <span class="mbar-val c-blue">90.8%</span>
+                </div>
+                <div class="mbar-track"><div class="mbar-fill" style="width:90.83%;background:var(--cobalt)"></div></div>
+              </div>
+
+              <div class="mbar">
+                <div class="mbar-top">
+                  <span>跨工具协同</span>
+                  <span class="mbar-val c-blue">80.6%</span>
+                </div>
+                <div class="mbar-track"><div class="mbar-fill" style="width:80.62%;background:var(--cobalt-mid)"></div></div>
+              </div>
+            </div>
+
+            <div class="hr"></div>
+
+            <div>
+              <div class="hero-num-md c-blue">95.0%</div>
+              <div class="hero-cap">115 / 121 未见新政策 POL-v3.x 常规题通过</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- P10 · GENERALIZATION & 42 ERRORS                                      -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P10 · 泛化分析与错例归因" data-note="左图展示 Step-DPO 9 步训练正负隐式奖励快速拉开（峰值 Margin +0.783），在 165 道未见新政策题中，已见原型高达 95.04%，仅 44 道零样本双写复合题为 43.2%。右栏将残余 42 题全部归因，并坦诚说明三项局限。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>06</b>泛化切片与错例复盘</span>
+          <span class="s-idx">10 / 12</span>
+        </div>
+        <h2 class="s-title">新政策真泛化达 <span class="c-blue">95.0%</span>，残余 42 题错因全部定位</h2>
+      </div>
+
+      <div class="s-body">
+        <div class="split split-50-50">
+          <div style="display:flex;flex-direction:column;gap:34px">
+            <div style="display:grid;grid-template-columns:1fr 1px 1fr;gap:26px">
+              <div>
+                <div class="hero-num-md c-blue">95.0%</div>
+                <div class="hero-cap">已见原型 × 未见新政策</div>
+                <div style="font-size:15.5px;color:var(--ink-3);margin-top:6px">实证动态阅读回执而非背规则</div>
+              </div>
+              <div class="vr"></div>
+              <div>
+                <div class="hero-num-md c-amber">43.2%</div>
+                <div class="hero-cap">零样本双写复合题</div>
+                <div style="font-size:15.5px;color:var(--ink-3);margin-top:6px">唯一短板集中于并行双写拓扑</div>
+              </div>
+            </div>
+
+            <div class="hr"></div>
+
+            <div>
+              <div style="font-size:20px;font-weight:800;margin-bottom:14px">Step-DPO 9 步正负奖励分离曲线</div>
+
+              <svg viewBox="0 0 620 165" width="100%" height="auto" style="display:block">
+                <line x1="48" y1="74" x2="595" y2="74" stroke="#a3a199" stroke-dasharray="4,4"/>
+                <text x="38" y="26" text-anchor="end" font-size="12.5" font-family="monospace" fill="#706f69">+0.4</text>
+                <text x="38" y="78" text-anchor="end" font-size="12.5" font-family="monospace" font-weight="700" fill="#141413">0.0</text>
+                <text x="38" y="130" text-anchor="end" font-size="12.5" font-family="monospace" fill="#706f69">-0.4</text>
+
+                <polyline fill="none" stroke="#156d49" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"
+                  points="68,73 132,75 196,63 260,55 324,37 388,35 452,36 516,31 580,36"/>
+                <polyline fill="none" stroke="#c83a2b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"
+                  points="68,74 132,73 196,82 260,85 324,102 388,128 452,117 516,132 580,86"/>
+
+                <line x1="516" y1="31" x2="516" y2="132" stroke="#1a44cc" stroke-width="1.6" stroke-dasharray="3,3"/>
+                <circle cx="516" cy="31" r="5" fill="#156d49"/>
+                <circle cx="516" cy="132" r="5" fill="#c83a2b"/>
+                <text x="504" y="24" text-anchor="end" font-size="13.5" font-family="monospace" font-weight="800" fill="#156d49">Chosen +0.335</text>
+                <text x="504" y="146" text-anchor="end" font-size="13.5" font-family="monospace" font-weight="800" fill="#c83a2b">Rejected -0.448</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="vr"></div>
+
+          <div style="display:flex;flex-direction:column;gap:36px">
+            <div>
+              <div style="font-size:20px;font-weight:800;margin-bottom:20px">残余 42 道错题去向</div>
+              <div style="display:flex;flex-direction:column;gap:20px">
+                <div class="mbar">
+                  <div class="mbar-top">
+                    <span>未见并行双写复合题</span>
+                    <span class="mbar-val c-amber">25 例 (59.5%)</span>
+                  </div>
+                  <div class="mbar-track"><div class="mbar-fill" style="width:59.5%;background:var(--amber)"></div></div>
+                </div>
+
+                <div class="mbar">
+                  <div class="mbar-top">
+                    <span>三件混单算账或措辞细节</span>
+                    <span class="mbar-val c-blue">9 例 (21.4%)</span>
+                  </div>
+                  <div class="mbar-track"><div class="mbar-fill" style="width:21.4%;background:var(--cobalt)"></div></div>
+                </div>
+
+                <div class="mbar">
+                  <div class="mbar-top">
+                    <span>≥¥500 大额审批边界</span>
+                    <span class="mbar-val c-red">8 例 (19.0%)</span>
+                  </div>
+                  <div class="mbar-track"><div class="mbar-fill" style="width:19.0%;background:var(--vermilion)"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hr"></div>
+
+            <div>
+              <div style="font-size:20px;font-weight:800;margin-bottom:14px">方法论局限与反思</div>
+              <div style="font-size:17px;color:var(--ink-2);line-height:1.9">
+                <strong>01 · 预算校准：</strong>三组统一放宽至 16 步同条件公平复跑<br/>
+                <strong>02 · 拓扑盲区：</strong>训练集尚未覆盖同单「建单+转人工」双写<br/>
+                <strong>03 · 待补消融：</strong>后续补齐 SFT 等步续训与去 RPO 对照
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- P11 · 2-MINUTE LIVE DEMO                                              -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P11 · 2 分钟实机演示" data-note="现场实机演示两件事：一是盲测真题 TE_BAS_0003 同屏流式 PK（Base 零写库 vs Step-DPO 退 318 元落库）；二是 ORD_DEMO_HITL 触发 628 元大额门禁挂起，演示批准落库与驳回零写库。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>07</b>可视化工作台实机演示</span>
+          <span class="s-idx">11 / 12</span>
+        </div>
+        <h2 class="s-title">2 分钟现场演示：真题<span class="c-blue">同屏流式 PK</span> 与大额门禁拦截</h2>
+      </div>
+
+      <div class="s-body" style="gap:44px">
+        <div class="split split-50-50 split-top">
+          <div>
+            <div style="font-size:26px;font-weight:800;margin-bottom:24px">演示一 · 盲测真题双模型实时 PK</div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+              <div style="background:var(--surface);border:1.5px solid var(--line);border-top:4px solid var(--vermilion);border-radius:4px;padding:26px 24px">
+                <div style="font-size:21px;font-weight:800;color:var(--vermilion);margin-bottom:12px">Base · FAIL</div>
+                <div style="font-size:17px;color:var(--ink-2);line-height:1.65">
+                  跳过算账与建单<br/>
+                  后台工单 <strong>0 条写入</strong>
+                </div>
+              </div>
+
+              <div style="background:var(--surface);border:1.5px solid var(--cobalt);border-top:4px solid var(--cobalt);border-radius:4px;padding:26px 24px">
+                <div style="font-size:21px;font-weight:800;color:var(--cobalt);margin-bottom:12px">Step-DPO · PASS ✓</div>
+                <div style="font-size:17px;color:var(--ink-2);line-height:1.65">
+                  精算实退 <strong>¥318.00</strong><br/>
+                  合规写入逆向工单
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vr"></div>
+
+          <div>
+            <div style="font-size:26px;font-weight:800;margin-bottom:24px">演示二 · ¥628 大额退款人工门禁</div>
+
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div style="background:var(--pine-soft);border-left:4px solid var(--pine);padding:20px 24px;border-radius:0 4px 4px 0">
+                <div style="font-size:19px;font-weight:800;color:var(--pine);margin-bottom:4px">点击「批准 Approve」</div>
+                <div style="font-size:16.5px;color:var(--ink-2)">恢复状态机执行，完成建单落库</div>
+              </div>
+
+              <div style="background:var(--vermilion-soft);border-left:4px solid var(--vermilion);padding:20px 24px;border-radius:0 4px 4px 0">
+                <div style="font-size:19px;font-weight:800;color:var(--vermilion);margin-bottom:4px">点击「驳回 Reject」</div>
+                <div style="font-size:16.5px;color:var(--ink-2)">立即阻断写库，确保数据库 0 工单写入</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div>
+          <a href="/" target="_blank" rel="noopener" style="display:inline-block;background:var(--cobalt);color:#fff;text-decoration:none;font-size:18px;font-weight:700;padding:15px 32px;border-radius:4px">
+            打开实时可视化工作台 →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- P12 · CONCLUSION & 4-LAYER ROADMAP                                    -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="P12 · 总结与四层演进" data-note="课程四步验收全部超额完成。后续沿并行工具调用、补齐 C9 双写与多卡 GRPO、混合语义裁判、线上 HITL 审批数据飞轮四个方向持续演进。按键盘 A/B/C 可查看备用技术详表。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>08</b>总结与未来演进</span>
+          <span class="s-idx">12 / 12</span>
+        </div>
+        <h2 class="s-title">四步课程要求<span class="c-blue">超额闭环</span>，迈向四层生产级演进</h2>
+      </div>
+
+      <div class="s-body" style="gap:40px">
+        <div class="split split-50-50">
+          <div style="display:flex;flex-direction:column;gap:28px">
+            <div style="font-size:23px;font-weight:800">课程四步验收达成</div>
+
+            <div style="display:flex;flex-direction:column;gap:24px;font-size:18px">
+              <div><strong class="c-green">✓ Step 1 框架闭环：</strong>本地 Qwen3-4B + LangGraph 轨迹落盘</div>
+              <div><strong class="c-green">✓ Step 2 工具单测：</strong>11 个确定性工具 + 31 项正反单测全绿</div>
+              <div><strong class="c-green">✓ Step 3 微调对齐：</strong>820 题零泄漏 + 5.27 GiB 两阶段后训练</div>
+              <div><strong class="c-green">✓ Step 4 独立盲测：</strong>400 题达 <strong class="c-blue">94.8% 工具 / 90.5% 结局</strong></div>
+            </div>
+          </div>
+
+          <div class="vr"></div>
+
+          <div style="display:flex;flex-direction:column;gap:28px">
+            <div style="font-size:23px;font-weight:800">后续四层演进路线</div>
+
+            <div style="display:flex;flex-direction:column;gap:24px;font-size:18px">
+              <div><strong class="c-blue">01 并行工具调用：</strong>复杂混单压至 5–6 步，延迟再降 50%</div>
+              <div><strong class="c-blue">02 攻克双写与 GRPO：</strong>补齐同单双写模板，探索多卡在线强化</div>
+              <div><strong class="c-blue">03 混合语义裁判：</strong>硬底线判分叠加开放话术轻量语义评估</div>
+              <div><strong class="c-blue">04 线上数据飞轮：</strong>人工审批回流周级 DPO，接入 VLM 审图</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:24px;font-weight:800">感谢各位老师与同学聆听，敬请批评指正！</span>
+          <div style="display:flex;gap:18px;font-size:15px;font-weight:700;color:var(--ink-3)">
+            <span style="cursor:pointer" onclick="goSlide(12)">附录 A · 原型清单</span>
+            <span style="cursor:pointer" onclick="goSlide(13)">附录 B · 显存推导</span>
+            <span style="cursor:pointer" onclick="goSlide(14)">附录 C · 预算校准</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APPENDIX A · 27 PROTOTYPES                                            -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="附录 A · 27 类业务原型" data-note="备用详表 A：27 类业务原型在四池中的完整覆盖分布。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>附录 A</b>业务原型覆盖矩阵</span>
+          <span class="s-idx" style="cursor:pointer;color:var(--cobalt)" onclick="goSlide(11)">← 返回致谢页</span>
+        </div>
+        <h2 class="s-title">27 类电商售后原型与四池隔离分布</h2>
+      </div>
+
+      <div class="s-body">
+        <table class="clean-tbl">
+          <thead>
+            <tr>
+              <th style="width:180px">业务大类</th>
+              <th style="width:150px">原型编号</th>
+              <th>核心场景覆盖</th>
+              <th style="width:190px">train / val / mine</th>
+              <th style="width:180px">test 盲测</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>基础售后</strong></td>
+              <td class="mono">B1 – B6</td>
+              <td>无理由退货、质量退货、同款换货、在途仅退款、常规价保、赠品退货</td>
+              <td class="mono">80 / 15 / 6</td>
+              <td class="mono c-green" style="font-weight:800">120 题 (100%)</td>
+            </tr>
+            <tr>
+              <td><strong>跨工具协同</strong></td>
+              <td class="mono">C1 – C7</td>
+              <td>满减拆单扣回、不同运费归属、部分拒退、退换价保三件混单</td>
+              <td class="mono">90 / 20 / 70</td>
+              <td class="mono" style="font-weight:800">126 题</td>
+            </tr>
+            <tr class="hi">
+              <td><strong>跨工具留出</strong></td>
+              <td class="mono c-blue">C8, C9</td>
+              <td>三件混拆叠加新政策重算；同单「价保建单 + 冲突转人工」并行双写</td>
+              <td class="mono c-red">0 / 0 / 0</td>
+              <td class="mono c-blue">34 题</td>
+            </tr>
+            <tr>
+              <td><strong>异常边界</strong></td>
+              <td class="mono">E1 – E11</td>
+              <td>超期拒退、缺凭证/模糊图、换货缺货、秒杀拒保、高风控、店铺冲突、≥¥500 大额</td>
+              <td class="mono">80 / 15 / 44</td>
+              <td class="mono" style="font-weight:800">110 题</td>
+            </tr>
+            <tr class="hi">
+              <td><strong>异常留出</strong></td>
+              <td class="mono c-blue">E12</td>
+              <td>同单并发「换货缺货 + 秒杀排除价保」双重异常拒止</td>
+              <td class="mono c-red">0 / 0 / 0</td>
+              <td class="mono c-blue">10 题</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APPENDIX B · 12GB VRAM DERIVATION                                     -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="附录 B · 12GB 显存数学推导" data-note="备用详表 B：常规双模型 DPO OOM 原因与单序列等价拆分反传推导。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>附录 B</b>底层训推优化推导</span>
+          <span class="s-idx" style="cursor:pointer;color:var(--cobalt)" onclick="goSlide(11)">← 返回致谢页</span>
+        </div>
+        <h2 class="s-title">单卡 12GB 显存零近似压至 <span class="c-blue">5.27 GiB</span></h2>
+      </div>
+
+      <div class="s-body">
+        <div class="split split-50-50 split-top">
+          <div style="display:flex;flex-direction:column;gap:22px">
+            <div style="font-size:24px;font-weight:800">1. 常规双模型 DPO 为何爆显存？</div>
+            <div style="font-size:18px;color:var(--ink-2);line-height:1.85">
+              • Policy + Reference 双模型常驻额外占用 ~3.2 GiB<br/>
+              • 151K 大词表 × 5120 序列长联合前向 Logits 峰值：
+            </div>
+            <div style="background:var(--vermilion-soft);border-left:4px solid var(--vermilion);padding:16px 20px;font-family:var(--mono);font-size:16.5px;color:var(--vermilion);font-weight:700">
+              2 × 5,120 × 151,936 × 4B ≈ 5.80 GiB
+            </div>
+            <div style="font-size:18px;color:var(--ink-2);line-height:1.75">
+              • 叠加反传梯度突破 16.5 GiB，远超 10.1 GiB 可用上限
+            </div>
+          </div>
+
+          <div class="vr"></div>
+
+          <div style="display:flex;flex-direction:column;gap:22px">
+            <div style="font-size:24px;font-weight:800">2. 三项严格数学等价改造</div>
+            <div style="font-size:18px;color:var(--ink-2);line-height:1.8">
+              • <strong>离线预计算参考概率：</strong>训练期彻底卸载参考模型<br/>
+              • <strong>稀疏词表投影：</strong>仅切片有效动作位点，省 97% Logits<br/>
+              • <strong>链式法则单序列顺序反传：</strong>
+            </div>
+            <div style="background:var(--cobalt-soft);border-left:4px solid var(--cobalt);padding:16px 20px;font-family:var(--mono);font-size:16.5px;color:var(--cobalt);font-weight:700">
+              ∇_θ L = (∂L / ∂s_w)·∇_θ s_w + (∂L / ∂s_l)·∇_θ s_l
+            </div>
+            <div style="font-size:18px;color:var(--ink-2)">
+              • 正负样本独立前向与反传累加梯度，误差 &lt; 1e-6
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APPENDIX C · GRPO TRADEOFF & 16-STEP CALIBRATION                      -->
+    <!-- ===================================================================== -->
+    <section class="slide" data-title="附录 C · 算法权衡与 16 步校准" data-note="备用详表 C：Step-DPO vs 在线 GRPO 选型权衡，以及 12->16 步统一公平校准对照表。">
+      <div class="s-header">
+        <div class="s-toprow">
+          <span class="s-sec"><b>附录 C</b>算法权衡与评测校准</span>
+          <span class="s-idx" style="cursor:pointer;color:var(--cobalt)" onclick="goSlide(11)">← 返回致谢页</span>
+        </div>
+        <h2 class="s-title">Step-DPO vs GRPO 权衡与 16 步校准账本</h2>
+      </div>
+
+      <div class="s-body">
+        <div class="split split-50-50 split-top">
+          <div style="display:flex;flex-direction:column;gap:22px">
+            <div style="font-size:24px;font-weight:800">1. 为什么选 Step-DPO + RPO？</div>
+            <div style="font-size:18px;color:var(--ink-2);line-height:1.95">
+              • <strong>规避采样瓶颈：</strong>在线 GRPO 多轮采样极慢，且高基线下组内优势方差常为 0<br/>
+              • <strong>直击分叉错步：</strong>仅在首个出错步对比正负动作，21.9 分钟获 +5.75 pp 提升<br/>
+              • <strong>RPO 零遗忘：</strong>Chosen NLL 锚定保住基础桶 100% 通过
+            </div>
+          </div>
+
+          <div class="vr"></div>
+
+          <div style="display:flex;flex-direction:column;gap:22px">
+            <div style="font-size:24px;font-weight:800">2. 12 → 16 步三组同条件重评</div>
+            <table class="clean-tbl">
+              <thead>
+                <tr>
+                  <th>模型版本</th>
+                  <th>12 步全对</th>
+                  <th>16 步全对</th>
+                  <th>变化</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Base</strong></td>
+                  <td class="mono">18.50% (74)</td>
+                  <td class="mono">18.50% (74)</td>
+                  <td class="mono c-muted">+0</td>
+                </tr>
+                <tr>
+                  <td><strong>QLoRA SFT</strong></td>
+                  <td class="mono">83.00% (332)</td>
+                  <td class="mono">83.75% (335)</td>
+                  <td class="mono">+3</td>
+                </tr>
+                <tr class="hi">
+                  <td><strong>SFT + Step-DPO</strong></td>
+                  <td class="mono">87.50% (350)</td>
+                  <td class="mono c-blue">89.50% (358)</td>
+                  <td class="mono c-green">+8</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
   </div>
 </div>
 
-<!-- ==================== WHISPER-QUIET FLOATING HUD ==================== -->
+<!-- ==================== AUTO-HIDING HUD & TELEPROMPTER ==================== -->
+<div class="notes-bar" id="notesBar"></div>
+
 <div class="hud" id="hud">
-  <button class="hud-btn" onclick="prevSlide()" title="上一页 (←)">‹</button>
-  <span class="hud-counter" id="hudCounter">01 / 14</span>
-  <button class="hud-btn" onclick="nextSlide()" title="下一页 (→ / Space)">›</button>
-  <span class="hud-sep"></span>
-  <button class="hud-btn wide" onclick="toggleOverview()" title="全部页面概览 (G)">⊞ 概览</button>
-  <button class="hud-btn wide" onclick="window.print()" title="导出 16:9 PDF">PDF</button>
-  <button class="hud-btn" onclick="toggleFullscreen()" title="全屏播放 (F)">⛶</button>
+  <button class="hud-btn" onclick="prevSlide()">‹</button>
+  <span class="hud-cnt" id="hudCnt">01 / 12</span>
+  <button class="hud-btn" onclick="nextSlide()">›</button>
+  <button class="hud-btn" onclick="toggleNotes()">提词</button>
+  <button class="hud-btn" onclick="toggleOv()">概览</button>
+  <button class="hud-btn" onclick="window.print()">PDF</button>
+  <button class="hud-btn" onclick="toggleFS()">全屏</button>
 </div>
 
-<!-- ==================== SLIDE GRID OVERVIEW (G) ==================== -->
-<div class="overlay" id="overviewOverlay" onclick="if(event.target===this) toggleOverview()">
-  <div class="overview-panel">
-    <div class="overview-head">
-      <h3>全部 14 页快速跳转（按 G 或 Esc 关闭）</h3>
-      <button class="qa-btn" onclick="toggleOverview()">关闭</button>
+<div class="ov-modal" id="ovModal" onclick="if(event.target===this) toggleOv()">
+  <div style="width:100%;max-width:1200px">
+    <div style="display:flex;justify-content:space-between;align-items:center;color:#fff">
+      <span style="font-size:18px;font-weight:800">快速跳页（按 G 或 Esc 关闭）</span>
+      <button class="hud-btn" style="border:1px solid #4b5563;padding:6px 14px" onclick="toggleOv()">关闭</button>
     </div>
-    <div class="overview-grid" id="overviewGrid"></div>
-  </div>
-</div>
-
-<!-- ==================== APPENDIX MODALS (A / B / C / FALLBACK) ==================== -->
-<div class="overlay" id="modal-a" onclick="if(event.target===this) closeModals()">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>附录 A · 27 类业务原型与四池隔离全览</h3>
-      <button class="modal-close" onclick="closeModals()">×</button>
-    </div>
-    <div class="modal-body">
-      <p>训练集（250）、验证集（50）与 DPO 专挖池（120）覆盖 <strong>24 类基础/跨工具/异常原型</strong>；400 题独立盲测集额外留出 <strong>3 类未见复合原型（C8/C9/E12，共 44 题）</strong>与 <strong>165 题未见新政策（POL-v3.0 / v3.1）</strong>。</p>
-      <table class="modal-table">
-        <thead><tr><th>大类</th><th>核心原型覆盖</th><th>train / val / dpo_mine</th><th>test (400)</th></tr></thead>
-        <tbody>
-          <tr><td><strong>基础售后 (B1–B6)</strong></td><td>7 天无理由、质量退货、换货、仅退款、价保、赠品核验</td><td>80 / 15 / 6</td><td><strong>120</strong>（Step-DPO 100%）</td></tr>
-          <tr><td><strong>跨工具协同 (C1–C7 + C8/C9)</strong></td><td>满减拆单重算、部分可退部分不可退、多件退换价保混合；留出 <strong>C8</strong> 三件混拆、<strong>C9</strong> 价保+冲突双写</td><td>90 / 20 / 70（0 条 C8/C9）</td><td><strong>160</strong>（含 C8/C9 34 题）</td></tr>
-          <tr><td><strong>异常边界 (E1–E11 + E12)</strong></td><td>过保超期、缺凭证/模糊图、库存不足、高风控黑名单、店铺政策冲突、≥¥500 大额 HITL；留出 <strong>E12</strong> 缺货+排除价保双异常</td><td>80 / 15 / 44（0 条 E12）</td><td><strong>120</strong>（含 E12 10 题）</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<div class="overlay" id="modal-b" onclick="if(event.target===this) closeModals()">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>附录 B · 单卡 12GB 显存数学推导（零近似等价）</h3>
-      <button class="modal-close" onclick="closeModals()">×</button>
-    </div>
-    <div class="modal-body">
-      <p><strong>1. 为什么标准 DPO 会在 12GB 卡上 OOM（~16.5 GiB）？</strong><br/>
-      标准 DPO 需要同时驻留 Policy + Frozen Reference 两个模型，并在单步同时前向 <code>chosen</code> 与 <code>rejected</code> 两条长达 5120 tokens 的多轮轨迹；全序列投影 151K 词表 Logits 单项就会瞬间吃掉 <code>5120 × 151936 × 4B ≈ 3.1 GiB × 2</code>。</p>
-      <p style="margin-top:14px"><strong>2. 我们的三项零近似工程破局（峰值实测 5.27 GiB）：</strong></p>
-      <ul style="margin:8px 0 0 20px;display:flex;flex-direction:column;gap:8px">
-        <li><strong>离线预计算 Reference Log-Prob：</strong>由于参考策略固定为 SFT 权重，训练前先离线算好每条偏好对分叉步的 <code>log π_ref(y_w|x)</code> 与 <code>log π_ref(y_l|x)</code>，训练期彻底卸载参考模型（省 ~3.2 GiB）。</li>
-        <li><strong>Sparse Assistant-Only LM Head：</strong>仅提取需要计算 loss 的 assistant token 隐状态再乘 <code>lm_head</code>，将 Logits 显存压降 90% 以上。</li>
-        <li><strong>1-序列等价拆分反传：</strong>利用链式法则 <code>∂L/∂θ = (∂L/∂s_w)·∇_θ s_w + (∂L/∂s_l)·∇_θ s_l</code>，先对 <code>chosen</code> 独立前向/反传并释放激活图，再对 <code>rejected</code> 独立前向/反传，数学梯度 <strong>100% 精确等价</strong>。</li>
-      </ul>
-    </div>
-  </div>
-</div>
-
-<div class="overlay" id="modal-c" onclick="if(event.target===this) closeModals()">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>附录 C · 为什么选 Step-DPO+RPO 而非 GRPO &amp; max_steps=16 公平校准</h3>
-      <button class="modal-close" onclick="closeModals()">×</button>
-    </div>
-    <div class="modal-body">
-      <p><strong>1. 为什么在 12GB 单卡上选择 Step-DPO + RPO 而不是在线 GRPO？</strong></p>
-      <ul style="margin:6px 0 14px 20px;display:flex;flex-direction:column;gap:6px">
-        <li><strong>采样成本 ROI：</strong>GRPO 每条题需在线 rollout <code>G=4~8</code> 条 8 步多轮轨迹（单题 60–120s），单卡跑 1 epoch 需数十小时；而我们的 Step-DPO 在 SFT 已达 83.75% 高基线上，精准定位 35 条真实分叉步，仅 <strong>21.9 分钟 / 9 步</strong> 即换来 <strong>+5.75 pp（+23 题）</strong> 净收益。</li>
-        <li><strong>为什么叠加 RPO（<code>rpo_alpha=0.2</code>）？</strong>纯 DPO 容易同时压低 chosen 与 rejected 概率导致工具 JSON 格式退化；RPO 在 DPO 损失上加一项对 chosen 的 NLL 锚定项，保住基础桶 <code>120/120</code> 零遗忘。</li>
-      </ul>
-      <p><strong>2. 关于 <code>max_steps: 12 → 16</code> 公平重评校准：</strong><br/>
-      Oracle 在 3 类目复杂单（C7/C8/C9）上的最短标准解已达 11 步，原 12 步仅留 1 步余量，导致模型严谨多查一步库存/政策即被提前截断。我们将三组权重统一放宽至 <code>max_steps=16</code> 公平复跑所有曾触顶样本：<strong>Base +0（18.50%） / SFT +3（83.00% → 83.75%） / Step-DPO +8（87.50% → 89.50%）</strong>，所有对比绝对公平。</p>
-    </div>
-  </div>
-</div>
-
-<div class="overlay" id="modal-fallback" onclick="if(event.target===this) closeModals()">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>离线兜底实跑记录 · TE_BAS_0003 &amp; ORD_DEMO_HITL</h3>
-      <button class="modal-close" onclick="closeModals()">×</button>
-    </div>
-    <div class="modal-body">
-      <table class="modal-table">
-        <thead><tr><th>演示用例</th><th>对比路径</th><th>步数 / 耗时</th><th>SQLite 终态</th><th>自动判分</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><strong>TE_BAS_0003</strong><br/><span style="color:#64748b">未见 POL-v3.1 质量退货</span></td>
-            <td>Qwen3-4B Base</td>
-            <td class="mono">6 步 / 16.2s</td>
-            <td class="c-rose"><strong>aftersales_tickets = 0</strong>（漏写库）</td>
-            <td class="c-rose"><strong>FAIL</strong></td>
-          </tr>
-          <tr>
-            <td><strong>TE_BAS_0003</strong><br/><span style="color:#64748b">未见 POL-v3.1 质量退货</span></td>
-            <td><strong>SFT + Step-DPO</strong></td>
-            <td class="mono">8 步 / 17.3s</td>
-            <td class="c-emerald"><strong>TKT-ORD_TE_0003-01</strong>（¥318.00）</td>
-            <td class="c-emerald"><strong>PASS</strong></td>
-          </tr>
-          <tr>
-            <td><strong>ORD_DEMO_HITL</strong><br/><span style="color:#64748b">¥628 大额审批卡</span></td>
-            <td>人工点击 Approve</td>
-            <td class="mono">interrupt() 恢复</td>
-            <td class="c-emerald"><strong>TKT-ORD_DEMO_HITL-01</strong></td>
-            <td class="c-emerald"><strong>合规落库</strong></td>
-          </tr>
-          <tr>
-            <td><strong>ORD_DEMO_HITL</strong><br/><span style="color:#64748b">¥628 大额审批卡</span></td>
-            <td>人工点击 Reject</td>
-            <td class="mono">HITL_REJECTED</td>
-            <td class="c-amber"><strong>tickets = 0</strong>（零写库拦截）</td>
-            <td class="c-emerald"><strong>风控生效</strong></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <div class="ov-grid" id="ovGrid"></div>
   </div>
 </div>
 
 <script>
   const slides = Array.from(document.querySelectorAll('.slide'));
-  const viewport = document.getElementById('viewport');
-  const hudCounter = document.getElementById('hudCounter');
-  const overviewOverlay = document.getElementById('overviewOverlay');
-  const overviewGrid = document.getElementById('overviewGrid');
-  let idx = 0;
+  const deck = document.getElementById('deck');
+  const hudCnt = document.getElementById('hudCnt');
+  const notesBar = document.getElementById('notesBar');
+  const ovModal = document.getElementById('ovModal');
+  const ovGrid = document.getElementById('ovGrid');
+  const MAIN_TOTAL = 12;
+  let cur = 0;
+  let hudTimer = null;
 
   function pad(n) { return String(n).padStart(2, '0'); }
 
-  function fitStage() {
-    const padX = 28, padY = 28;
-    const scale = Math.min(
-      (window.innerWidth - padX) / 1280,
-      (window.innerHeight - padY) / 720
-    );
-    viewport.style.transform = `scale(${Math.max(0.2, scale)})`;
+  function fitDeck() {
+    const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    deck.style.transform = `translate(-50%, -50%) scale(${Math.max(0.15, s).toFixed(5)})`;
   }
-  window.addEventListener('resize', fitStage);
-  fitStage();
+  window.addEventListener('resize', fitDeck);
+  fitDeck();
 
-  function renderOverview() {
-    overviewGrid.innerHTML = slides.map((s, i) => `
-      <button class="ov-card ${i === idx ? 'current' : ''}" onclick="goSlide(${i}); toggleOverview();">
-        <div class="ov-num">SLIDE ${pad(i + 1)}</div>
-        <div class="ov-title">${s.dataset.title || ''}</div>
-      </button>
-    `).join('');
+  function flashHud() {
+    document.body.classList.add('show-hud');
+    clearTimeout(hudTimer);
+    hudTimer = setTimeout(() => document.body.classList.remove('show-hud'), 1600);
   }
-
-  function goSlide(n) {
-    idx = Math.max(0, Math.min(slides.length - 1, n));
-    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
-    hudCounter.textContent = `${pad(idx + 1)} / ${pad(slides.length)}`;
-    window.history.replaceState(null, '', `#${idx + 1}`);
-  }
-
-  function nextSlide() { goSlide(idx + 1); }
-  function prevSlide() { goSlide(idx - 1); }
-
-  function toggleOverview() {
-    const opening = !overviewOverlay.classList.contains('open');
-    closeModals();
-    if (opening) {
-      renderOverview();
-      overviewOverlay.classList.add('open');
+  window.addEventListener('mousemove', (e) => {
+    if (e.clientY > window.innerHeight - 90 && e.clientX > window.innerWidth - 360) {
+      document.body.classList.add('show-hud');
+      clearTimeout(hudTimer);
     }
-  }
-
-  function openModal(id) {
-    closeModals();
-    const el = document.getElementById(id);
-    if (el) el.classList.add('open');
-  }
-
-  function closeModals() {
-    document.querySelectorAll('.overlay.open').forEach(el => el.classList.remove('open'));
-  }
-
-  function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.();
-    } else {
-      document.exitFullscreen?.();
-    }
-  }
-
-  // Click empty slide canvas left/right edges to navigate (ignore buttons/links)
-  viewport.addEventListener('click', (e) => {
-    if (e.target.closest('button, a')) return;
-    const rect = viewport.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / rect.width;
-    if (relX > 0.72) nextSlide();
-    else if (relX < 0.22) prevSlide();
   });
 
-  // Keyboard shortcuts
+  function goSlide(n) {
+    cur = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+    hudCnt.textContent = cur < MAIN_TOTAL ? `${pad(cur + 1)} / ${pad(MAIN_TOTAL)}` : `附 ${['A', 'B', 'C'][cur - MAIN_TOTAL]}`;
+    notesBar.innerHTML = `<strong style="color:#93c5fd;margin-right:8px">[提词]</strong>${slides[cur].dataset.note || ''}`;
+    window.history.replaceState(null, '', `#${cur + 1}`);
+  }
+
+  function nextSlide() { goSlide(cur + 1); }
+  function prevSlide() { goSlide(cur - 1); }
+  function toggleNotes() { notesBar.classList.toggle('open'); }
+
+  function toggleOv() {
+    const open = !ovModal.classList.contains('open');
+    if (open) {
+      ovGrid.innerHTML = slides.map((s, i) => `
+        <button class="ov-item ${i === cur ? 'cur' : ''}" onclick="goSlide(${i}); toggleOv();">
+          <div class="mono" style="font-size:11.5px;color:#93c5fd;margin-bottom:5px">${i < MAIN_TOTAL ? 'SLIDE ' + pad(i + 1) : 'BACKUP ' + ['A','B','C'][i - MAIN_TOTAL]}</div>
+          <div style="font-size:14px;font-weight:700;line-height:1.35">${(s.dataset.title || '').replace(/^P\d+\s*·\s*|^附录\s*[ABC]\s*·\s*/, '')}</div>
+        </button>
+      `).join('');
+      ovModal.classList.add('open');
+    } else {
+      ovModal.classList.remove('open');
+    }
+  }
+
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  deck.addEventListener('click', (e) => {
+    if (e.target.closest('button, a, [onclick]')) return;
+    const r = deck.getBoundingClientRect();
+    const rx = (e.clientX - r.left) / r.width;
+    if (rx > 0.75) nextSlide();
+    else if (rx < 0.20) prevSlide();
+  });
+
   window.addEventListener('keydown', (e) => {
-    const anyModal = document.querySelector('.overlay.open');
-    if (e.key === 'Escape') { closeModals(); return; }
-    if (e.key.toLowerCase() === 'g') { toggleOverview(); return; }
-    if (anyModal) return;
+    if (e.key === 'Escape') { ovModal.classList.remove('open'); notesBar.classList.remove('open'); return; }
+    if (e.key.toLowerCase() === 'g') { toggleOv(); return; }
+    if (e.key.toLowerCase() === 'n') { toggleNotes(); return; }
+    if (ovModal.classList.contains('open')) return;
 
     if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) {
       e.preventDefault(); nextSlide();
@@ -2231,25 +1980,21 @@
     } else if (e.key === 'Home') {
       goSlide(0);
     } else if (e.key === 'End') {
-      goSlide(slides.length - 1);
+      goSlide(MAIN_TOTAL - 1);
     } else if (e.key.toLowerCase() === 'f') {
-      toggleFullscreen();
+      toggleFS();
     } else if (e.key.toLowerCase() === 'a') {
-      openModal('modal-a');
+      goSlide(12);
     } else if (e.key.toLowerCase() === 'b') {
-      openModal('modal-b');
+      goSlide(13);
     } else if (e.key.toLowerCase() === 'c') {
-      openModal('modal-c');
+      goSlide(14);
     }
   });
 
-  // Hash restore
-  const initHash = parseInt(window.location.hash.replace('#', ''), 10);
-  if (!Number.isNaN(initHash) && initHash >= 1 && initHash <= slides.length) {
-    goSlide(initHash - 1);
-  } else {
-    goSlide(0);
-  }
+  const initIdx = parseInt(window.location.hash.replace('#', ''), 10);
+  if (!Number.isNaN(initIdx) && initIdx >= 1 && initIdx <= slides.length) goSlide(initIdx - 1);
+  else goSlide(0);
 </script>
 </body>
 </html>
