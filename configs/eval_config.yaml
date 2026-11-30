@@ -18,7 +18,7 @@ decoding:
   top_p: 1.0
 
 budgets:
-  max_steps: 12
+  max_steps: 16
   max_repeat_same_call: 2
 
 system_prompt: |

@@ -59,7 +59,7 @@ def test_api_health_presets_and_eval_endpoints() -> None:
     body = r_health.json()
     assert body["status"] == "ok"
     assert "base" in body["available_variants"]
-    assert body["budgets"]["max_steps"] == 12
+    assert body["budgets"]["max_steps"] == 16
 
     r_presets = client.get("/api/presets")
     assert r_presets.status_code == 200
