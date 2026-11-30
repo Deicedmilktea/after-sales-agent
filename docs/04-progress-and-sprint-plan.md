@@ -8,11 +8,10 @@
 
 ## 一、当前状态速览（Status Snapshot）
 
-- **当前所处阶段**：`Sprint 4 收尾｜课程交付包冷启动复跑、实机演示联调与汇报 PPT / 作品集提炼`
-- **已完成里程碑**：`M0`、`Sprint 1`、`Sprint 2`、`Sprint 3（Exp-05 SFT + Exp-06 零泄漏 Step-DPO 及 max_steps=16 公平校准大捷：94.75% Tool / 90.50% Outcome / 89.50% Both，全分桶与未见 POL-v3.x 全面突破 80%+）`、`Sprint 4.1–4.2（FastAPI + Next.js 三阶段对比工作台与实机 Chrome E2E 验收通过）`
+- **当前所处阶段**：`全周期收官完成（M0 ~ Sprint 4.4 全部闭环｜可随时交付课程答辩与作品集展示）`
+- **已完成里程碑**：`M0`、`Sprint 1`、`Sprint 2`、`Sprint 3（Exp-05 SFT + Exp-06 零泄漏 Step-DPO 及 max_steps=16 公平校准大捷：94.75% Tool / 90.50% Outcome / 89.50% Both，全分桶与未见 POL-v3.x 全面突破 80%+）`、`Sprint 4（三阶段对比工作台 Chrome E2E 验收 + 冷启动交付包与单题复跑脚本 + ./private/ 汇报与简历素材全部闭环）`
 - **当前正在推进**：
-  1. `Sprint 4.3`：课程交付包冷启动复跑验收（一键安装/运行说明、单题复跑对比脚本与交付清单核查）
-  2. `Sprint 4.4`：汇报 PPT 逻辑大纲、演示剧本与 PM 实习简历亮点提炼（放 `./private/`）
+  - 全部计划任务已 100% 闭环；后续按需直接进入答辩演练与项目迭代。
 - **已确认工程约定**：
   - 基座下载源：**ModelScope**（`Qwen/Qwen3-4B-Instruct-2507`）
   - Layer 3 买家口语化改写策略：采用**轻量模型子 Agent 批量改写**（参考开源中文电商客服口语特征，如 JDDC 风格）+ **确定性正则/脚本强校验**（确保订单号、金额、诉求与 Oracle 真源 100% 一致）
@@ -63,8 +62,8 @@
 ### Sprint 4（Day 8–10）｜可视化工作台、提交包复跑与汇报准备（对应 M4–M5）
 - [x] **4.1 FastAPI 推理与评测后端**：已实现无缓冲真流式 SSE（节点级工具卡片 + Token 级打字机答复）、单卡 PEFT 热切换、`Base vs Fine-tuned` 同题双跑、LangGraph `interrupt()` HITL 挂起/批准升级建单/拒绝零写库接口与 400 题 Eval 下钻接口（`pytest` `28/28` 通过）
 - [x] **4.2 Next.js / React 售后履约工作台**：已实现四大联动视图（同题左右 PK 台、政策版本高亮证据流、HITL 高危确认卡抽屉、400 题 Eval 大盘与 Bad Case Diff）及单端口无缓冲流式代理（适配远程端口转发），实机 Chrome DevTools 全 3 Tab E2E 验收通过（0 Console 报错、0 告警）
-- [ ] **4.3 课程交付包冷启动复跑验收**：校验一键安装/运行说明、数据划分与训练材料、400 题评测包、LoRA 权重与单题复跑对比脚本
-- [ ] **4.4 汇报演示准备与作品集提炼**：整理汇报 PPT 逻辑大纲、关键截图/录屏兜底脚本，以及面向产品/工程评审的核心数据叙事（放 `./private/` 隔离个人材料）
+- [x] **4.3 课程交付包冷启动复跑验收**：已补齐单题三权重 CLI 复跑脚本（`scripts/replay_single_case.py`）、更新根目录 `README.md` 三阶段战报与一键复现指引，完成全仓库隐私红线扫描（0 泄漏）与 `pytest` `31/31` + `ruff` `0` 报错终检
+- [x] **4.4 汇报演示准备与作品集提炼**：已在 `./private/`（严格 `.gitignore` 隔离）完成 12 页答辩 PPT 逐页大纲、3 分钟实机演示剧本与防翻车兜底方案，以及面向产品/技术评审的核心简历叙事与 10 题高频追问应答
 
 ---
 
@@ -81,5 +80,5 @@
 
 ## 四、跨会话接续说明（Session Handoff Notes）
 
-- **最新交接点**：核心研发、QLoRA SFT、**Exp-06 零泄漏 Step-DPO + RPO 对齐与 `max_steps=16` 公平校准**（`94.75% Tool / 90.50% Outcome / 89.50% Both`，所有分桶与未见 `POL-v3.x` 全线突破 `80%+`）及三阶段对比工作台均已 100% 闭环，仅剩 Sprint 4.3–4.4（课程交付包冷启动复跑验收 + 汇报 PPT 剧本与简历亮点提炼）。
+- **最新交接点**：M0 ~ Sprint 4 全周期 100% 闭环（400 题留出集三阶段公平对照 `18.50% → 83.75% → 89.50% Both`、`Tool 94.75% / Outcome 90.50%`，实时流式三阶段工作台 Chrome E2E 全通，`README` 与 `./private/` 汇报/简历素材齐备，Git 工作区干净无隐私泄漏）。
 - **下次恢复会话必读顺序**：先读本文件（`./docs/04-progress-and-sprint-plan.md`）确认勾选状态与最新交接点，再按需查阅 `./docs/02-system-blueprint-and-eval-spec.md` 与 `./docs/03-experiment-and-iteration-log.md`。
