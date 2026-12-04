@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Play, Sparkles } from "lucide-react";
+import { Loader2, Play, RotateCcw, Sparkles } from "lucide-react";
 import { consumeSSE, type PresetItem, type RunResult, type TraceEvent } from "@/lib/api";
 import { TracePanel } from "./TracePanel";
 
@@ -16,6 +16,8 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
     nonHitlPresets[0] ?? null
   );
   const [query, setQuery] = useState<string>(nonHitlPresets[0]?.user_query ?? "");
+  const [submittedQuery, setSubmittedQuery] = useState<string>("");
+  const [runKey, setRunKey] = useState<number>(0);
   const [sandboxSource, setSandboxSource] = useState<"demo" | "test">(
     nonHitlPresets[0]?.sandbox_source ?? "demo"
   );
@@ -61,9 +63,24 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
     setCaseId(p.case_id);
   };
 
-  const handleRunPK = async () => {
-    if (!query.trim()) return;
+  const handleResetChat = () => {
+    if (runningSide !== null) return;
     setErrorMsg(null);
+    setSubmittedQuery("");
+    setLeftEvents([]);
+    setRightEvents([]);
+    setLeftStreamingText("");
+    setRightStreamingText("");
+    setLeftResult(null);
+    setRightResult(null);
+  };
+
+  const handleRunPK = async () => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setErrorMsg(null);
+    setSubmittedQuery(trimmed);
+    setRunKey((k) => k + 1);
     setLeftEvents([]);
     setRightEvents([]);
     setLeftStreamingText("");
@@ -81,7 +98,7 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
       await consumeSSE(
         "/api/compare/stream",
         {
-          user_query: query,
+          user_query: trimmed,
           left_variant: leftVariant,
           right_variant: rightVariant,
           sandbox_source: sandboxSource,
@@ -131,6 +148,21 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
     }
   };
 
+  const hasHistory =
+    leftEvents.length > 0 ||
+    rightEvents.length > 0 ||
+    leftResult !== null ||
+    rightResult !== null;
+
+  const runButtonLabel =
+    runningSide === "left"
+      ? leftVariant === "sft"
+        ? "左侧 SFT 对话中..."
+        : "左侧基座对话中..."
+      : runningSide === "right"
+        ? "右侧对齐对话中..."
+        : "一键同题双跑 PK";
+
   return (
     <div className="space-y-5">
       {/* Preset Scenario Cards */}
@@ -143,12 +175,16 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
               onClick={() => selectPreset(p)}
               className={`text-left rounded-xl border p-3.5 transition ${
                 active
-                  ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500"
-                  : "border-slate-200 bg-white hover:border-slate-300"
+                  ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500 shadow-sm"
+                  : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm"
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                <span
+                  className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                    active ? "bg-indigo-100 text-indigo-800" : "bg-slate-100 text-slate-700"
+                  }`}
+                >
                   {p.badge}
                 </span>
                 <span className="text-[11px] font-mono text-slate-400">
@@ -192,6 +228,17 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
               <option value="sft">QLoRA SFT</option>
               {hasAligned && <option value="aligned">SFT + Step-DPO</option>}
             </select>
+            {hasHistory && runningSide === null && (
+              <button
+                type="button"
+                onClick={handleResetChat}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 text-xs text-slate-600 transition"
+                title="清空当前对话记录"
+              >
+                <RotateCcw className="w-3 h-3" />
+                重置窗口
+              </button>
+            )}
           </div>
         </div>
 
@@ -204,17 +251,27 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
               setQuery(e.target.value);
               setSelectedPreset(null);
             }}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && runningSide === null && query.trim()) {
+                e.preventDefault();
+                handleRunPK();
+              }
+            }}
             rows={2}
-            placeholder="输入买家售后口语请求（含订单号）或点击上方典型测试单..."
+            placeholder="输入买家售后口语请求（含订单号）或点击上方典型测试单...（Ctrl+Enter 快速发送）"
             className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
           />
           <button
             onClick={handleRunPK}
             disabled={runningSide !== null || !query.trim()}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 shrink-0 shadow-sm transition"
           >
-            <Play className="w-4 h-4" />
-            {runningSide ? "双模型 PK 中..." : "一键同题双跑 PK"}
+            {runningSide ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Play className="w-4 h-4" />
+            )}
+            {runButtonLabel}
           </button>
         </div>
 
@@ -225,22 +282,29 @@ export function CompareView({ presets, availableVariants }: CompareViewProps) {
         )}
       </div>
 
-      {/* Side-by-Side Comparison Panels */}
+      {/* Side-by-Side Taobao / JD Customer Service Chat Windows */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <TracePanel
-          title={leftVariant === "sft" ? "左侧：一阶段微调模型" : "左侧：未微调基座模型"}
+          title={leftVariant === "sft" ? "左侧 · 一阶段微调客服" : "左侧 · 未微调基座客服"}
           badgeText={leftVariant === "sft" ? "Qwen3-4B (SFT)" : "Qwen3-4B (Base)"}
           accent="slate"
           running={runningSide === "left"}
+          runKey={runKey}
+          userQuery={submittedQuery}
+          previewQuery={query}
           events={leftEvents}
           result={leftResult}
           streamingText={leftStreamingText}
         />
         <TracePanel
-          title={rightVariant === "aligned" ? "右侧：二阶段对齐模型" : "右侧：垂类微调模型"}
+          title={rightVariant === "aligned" ? "右侧 · 二阶段对齐专员" : "右侧 · 垂类微调专员"}
           badgeText={rightVariant === "aligned" ? "Qwen3-4B (SFT+Step-DPO)" : "Qwen3-4B (SFT)"}
           accent="emerald"
           running={runningSide === "right"}
+          queued={runningSide === "left" && !rightResult && rightEvents.length === 0}
+          runKey={runKey}
+          userQuery={submittedQuery}
+          previewQuery={query}
           events={rightEvents}
           result={rightResult}
           streamingText={rightStreamingText}
