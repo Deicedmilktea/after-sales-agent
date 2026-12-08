@@ -59,7 +59,7 @@ export default function WorkbenchPage() {
         {/* Navigation Tabs */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 border-t border-slate-100">
           {[
-            { key: "compare" as const, label: "同题左右 PK 台 (Base vs SFT)", icon: Swords },
+            { key: "compare" as const, label: "同题双模型左右 PK 台", icon: Swords },
             { key: "hitl" as const, label: "HITL 高危确认卡 (interrupt)", icon: ShieldCheck },
             { key: "eval" as const, label: "400 题留出评测与 Bad Case 看板", icon: BarChart3 },
           ].map((t) => {
